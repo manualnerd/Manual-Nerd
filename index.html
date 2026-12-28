@@ -48,6 +48,7 @@ footer{background:#1b1038;color:#fff;padding:24px 0;text-align:center}
 <main class="w">
   <div>
     <h2 id="titulo"></h2>
+    <iframe id="tv" src="tv/index.html" title="TV Grátis" hidden style="width:100%;height:70vh;border:0;margin-bottom:14px"></iframe>
     <div id="lista" aria-live="polite"></div>
   </div>
   <aside>
@@ -61,28 +62,15 @@ footer{background:#1b1038;color:#fff;padding:24px 0;text-align:center}
 </main>
 <footer><div class="w" id="rodape"></div></footer>
 
+<script>const POSTS=[];function adicionar(c,l){l.forEach(i=>POSTS.push([c,...i]))}</script>
+<script src="dados/config.js"></script>
+<script src="dados/noticias.js"></script>
+<script src="dados/tutoriais.js"></script>
+<script src="dados/downloads.js"></script>
+<script src="dados/jogos.js"></script>
+<script src="dados/cursos.js"></script>
+<script src="dados/tv.js"></script>
 <script>
-// ===== EDITE AQUI =====
-const NOME = "Meu Canal Geek";
-const YOUTUBE = "https://www.youtube.com/"; // cole o link do seu canal
-
-const CATEGORIAS = ["Notícias Geek","Tutoriais","Downloads","Jogos","Cursos","TV Grátis"];
-
-// [categoria, título, descrição, link, imagem (opcional, ex.: "img/foto.jpg")]
-// Os posts mais novos ficam no topo.
-const POSTS = [
- ["Notícias Geek","Sua primeira notícia geek","Escreva aqui um resumo sobre filmes, séries, animes ou games.","#",""],
- ["Tutoriais","Como publicar um site no GitHub Pages","Guia oficial para colocar seu site no ar de graça.","https://docs.github.com/pt/pages/quickstart",""],
- ["Downloads","VLC Media Player","Player gratuito, direto do site oficial.","https://www.videolan.org/vlc/",""],
- ["Downloads","OBS Studio","Programa gratuito para gravar e fazer lives.","https://obsproject.com/pt-br",""],
- ["Jogos","Jogos independentes no itch.io","Muitos títulos gratuitos para testar.","https://itch.io/games/free",""],
- ["Cursos","Curso em Vídeo","Cursos gratuitos de programação e tecnologia.","https://www.cursoemvideo.com/",""],
- ["Cursos","Escola Virtual Bradesco","Cursos online gratuitos com certificado.","https://www.ev.org.br/",""],
- ["TV Grátis","Pluto TV","Canais e filmes gratuitos e legalizados.","https://pluto.tv/",""],
- ["TV Grátis","TV Brasil","Programação da TV pública ao vivo.","https://tvbrasil.ebc.com.br/",""]
-];
-// ======================
-
 const ICONES = ["📰","🛠️","⬇️","🎮","🎓","📺"];
 const $ = id => document.getElementById(id);
 let atual = "Início";
@@ -103,6 +91,7 @@ function mostrar(){
   const q = $("busca").value.toLowerCase();
   const itens = POSTS.filter(p => (atual === "Início" || p[0] === atual) && (p[1] + p[2]).toLowerCase().includes(q));
   $("titulo").textContent = atual === "Início" ? "Mais recentes" : atual;
+  $("tv").hidden = atual !== "TV Grátis";
   $("lista").replaceChildren(...itens.map(([cat, titulo, desc, url, img]) => {
     const a = link(url); a.className = "post";
     const capa = el("div", img ? "" : ICONES[CATEGORIAS.indexOf(cat)], "capa");
