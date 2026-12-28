@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu Canal Geek</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{--fundo:#f2f3f7;--caixa:#fff;--texto:#171a2b;--suave:#5d6178;--marca:#5b21d6;--destaque:#ffd23f}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--fundo:#12131c;--caixa:#1c1e2b;--texto:#eef0fa;--suave:#a4a8c0}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--fundo);color:var(--texto);font:400 16px/1.5 Barlow,Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+a:hover h3{text-decoration:underline}
+.w{max-width:1140px;margin:auto;padding:0 16px}
+header{background:var(--marca);color:#fff;position:sticky;top:0;z-index:2}
+header .w{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-top:10px;padding-bottom:10px}
+h1,h2{font-family:'Barlow Condensed',Impact,sans-serif;font-weight:800;line-height:1.1}
+h1{font-size:2rem}
+input{font:inherit;padding:8px 12px;border:0;border-radius:4px;background:#fff;color:#171a2b;max-width:100%}
+nav{background:#1b1038;color:#fff}
+nav .w{display:flex;gap:4px;overflow-x:auto}
+nav button{font:600 1rem Barlow,sans-serif;background:none;border:0;border-bottom:4px solid transparent;color:inherit;padding:10px 12px;cursor:pointer;white-space:nowrap}
+nav button[aria-pressed=true]{border-color:var(--destaque);color:var(--destaque)}
+main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;padding-top:24px;padding-bottom:32px}
+h2{font-size:1.7rem;border-left:8px solid var(--marca);padding-left:10px;margin-bottom:14px}
+.capa{display:grid;place-items:center;aspect-ratio:16/9;font-size:3rem;background:linear-gradient(135deg,#5b21d6,#1b1038);background-size:cover;background-position:center}
+.post{display:grid;grid-template-columns:220px 1fr;gap:16px;background:var(--caixa);margin-bottom:14px}
+.post>div:last-child{padding:12px 12px 12px 0}
+.post:first-child{grid-template-columns:1fr}
+.post:first-child>div:last-child{padding:0 16px 16px}
+.post:first-child h3{font-size:1.8rem;line-height:1.2}
+.tag{color:var(--suave);font-weight:600;font-size:.85rem}
+p{color:var(--suave)}
+aside section{background:var(--caixa);padding:16px;margin-bottom:20px}
+aside li{margin-bottom:10px}
+.yt{display:block;text-align:center;background:#c4001d;color:#fff;font-weight:600;padding:12px;border-radius:4px}
+footer{background:#1b1038;color:#fff;padding:24px 0;text-align:center}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.post{grid-template-columns:1fr}.post>div:last-child{padding:0 12px 12px}}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <h1 id="nome"></h1>
+  <input id="busca" type="search" placeholder="Buscar no site" aria-label="Buscar no site">
+</div></header>
+<nav aria-label="Categorias"><div class="w" id="menu"></div></nav>
+<main class="w">
+  <div>
+    <h2 id="titulo"></h2>
+    <div id="lista" aria-live="polite"></div>
+  </div>
+  <aside>
+    <section>
+      <h2>No YouTube</h2>
+      <p>Vídeos novos no canal. Inscreva-se!</p><br>
+      <a class="yt" id="canal" target="_blank" rel="noopener">Ver o canal</a>
+    </section>
+    <section><h2>Destaques</h2><ol id="top"></ol></section>
+  </aside>
+</main>
+<footer><div class="w" id="rodape"></div></footer>
+
+<script>
+// ===== EDITE AQUI =====
+const NOME = "Meu Canal Geek";
+const YOUTUBE = "https://www.youtube.com/"; // cole o link do seu canal
+
+const CATEGORIAS = ["Notícias Geek","Tutoriais","Downloads","Jogos","Cursos","TV Grátis"];
+
+// [categoria, título, descrição, link, imagem (opcional, ex.: "img/foto.jpg")]
+// Os posts mais novos ficam no topo.
+const POSTS = [
+ ["Notícias Geek","Sua primeira notícia geek","Escreva aqui um resumo sobre filmes, séries, animes ou games.","#",""],
+ ["Tutoriais","Como publicar um site no GitHub Pages","Guia oficial para colocar seu site no ar de graça.","https://docs.github.com/pt/pages/quickstart",""],
+ ["Downloads","VLC Media Player","Player gratuito, direto do site oficial.","https://www.videolan.org/vlc/",""],
+ ["Downloads","OBS Studio","Programa gratuito para gravar e fazer lives.","https://obsproject.com/pt-br",""],
+ ["Jogos","Jogos independentes no itch.io","Muitos títulos gratuitos para testar.","https://itch.io/games/free",""],
+ ["Cursos","Curso em Vídeo","Cursos gratuitos de programação e tecnologia.","https://www.cursoemvideo.com/",""],
+ ["Cursos","Escola Virtual Bradesco","Cursos online gratuitos com certificado.","https://www.ev.org.br/",""],
+ ["TV Grátis","Pluto TV","Canais e filmes gratuitos e legalizados.","https://pluto.tv/",""],
+ ["TV Grátis","TV Brasil","Programação da TV pública ao vivo.","https://tvbrasil.ebc.com.br/",""]
+];
+// ======================
+
+const ICONES = ["📰","🛠️","⬇️","🎮","🎓","📺"];
+const $ = id => document.getElementById(id);
+let atual = "Início";
+
+function el(tag, texto, classe){
+  const e = document.createElement(tag);
+  if (texto) e.textContent = texto;
+  if (classe) e.className = classe;
+  return e;
+}
+function link(url){
+  const a = el("a");
+  a.href = url;
+  if (url.startsWith("http")) { a.target = "_blank"; a.rel = "noopener"; }
+  return a;
+}
+function mostrar(){
+  const q = $("busca").value.toLowerCase();
+  const itens = POSTS.filter(p => (atual === "Início" || p[0] === atual) && (p[1] + p[2]).toLowerCase().includes(q));
+  $("titulo").textContent = atual === "Início" ? "Mais recentes" : atual;
+  $("lista").replaceChildren(...itens.map(([cat, titulo, desc, url, img]) => {
+    const a = link(url); a.className = "post";
+    const capa = el("div", img ? "" : ICONES[CATEGORIAS.indexOf(cat)], "capa");
+    if (img) capa.style.backgroundImage = `url("${img}")`;
+    const txt = el("div");
+    txt.append(el("span", cat, "tag"), el("h3", titulo), el("p", desc));
+    a.append(capa, txt);
+    return a;
+  }));
+  if (!itens.length) $("lista").append(el("p", "Nada encontrado. Tente outra busca ou categoria."));
+  [...$("menu").children].forEach(b => b.setAttribute("aria-pressed", b.textContent === atual));
+}
+
+document.title = NOME;
+$("nome").textContent = NOME;
+$("rodape").textContent = `© ${new Date().getFullYear()} ${NOME}`;
+$("canal").href = YOUTUBE;
+["Início", ...CATEGORIAS].forEach(c => {
+  const b = el("button", c);
+  b.onclick = () => { atual = c; mostrar(); };
+  $("menu").append(b);
+});
+POSTS.slice(0, 4).forEach(p => {
+  const li = el("li"), a = link(p[3]);
+  a.append(el("h3", p[1]));
+  li.append(a); $("top").append(li);
+});
+$("busca").oninput = mostrar;
+mostrar();
+</script>
+</body>
+</html>
