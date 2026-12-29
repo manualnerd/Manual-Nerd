@@ -145,6 +145,7 @@ body.escuro{--fundo:#0b0c0f!important;--caixa:#1c1d21!important;--texto:#f3f4f6!
 .leitura>*{display:block;margin:14px 0}.leitura h1{font-size:2.2rem;line-height:1.15}.leitura h2{font-size:1.4rem;border:0;padding:0}
 .leitura ul,.leitura ol{padding-left:24px}.leitura img{max-width:100%}.leitura .capona{width:100%}.leitura .resumo{font-size:1.15rem}
 .leitura iframe,.leitura video{width:100%;aspect-ratio:16/9;border:0}.leitura a{color:#2563eb;text-decoration:underline}
+.leitura a.botao{display:inline-block;background:#2563eb;color:#fff!important;text-decoration:none!important;font-weight:600;border-radius:6px;padding:11px 24px;margin:4px 0}
 .leitura .acoes{display:flex;flex-wrap:wrap;gap:10px;border-top:1px solid #8884;padding-top:16px}.leitura .acoes a{border:1px solid #8886;border-radius:6px;padding:10px 18px;text-decoration:none;color:inherit}.leitura .acoes a.principal{background:#2563eb;color:#fff}
 #pagina{max-width:900px;padding-top:24px;padding-bottom:40px}#pagina.jogando{max-width:1400px}
 #voltar{font:inherit;background:none;color:inherit;border:1px solid #8886;border-radius:6px;padding:8px 14px;cursor:pointer}
@@ -213,7 +214,7 @@ $("player").onclose = () => $("quadro").src = "about:blank";
 $("reiniciar").onclick = () => $("quadro").src = $("abrir").href;
 $("cheia").onclick = () => $("quadro").requestFullscreen?.();
 function chips(){
-  const tipos = ["Notícias Geek","Jogos","Downloads","Loja"].includes(atual) ? ["Todos", ...new Set(POSTS.filter(p => p[0] === atual && p[6]).map(p => p[6]))] : [];
+  const tipos = ["Notícias Geek","Tutoriais","Jogos","Downloads","Loja"].includes(atual) ? ["Todos", ...new Set(POSTS.filter(p => p[0] === atual && p[6]).map(p => p[6]))] : [];
   $("chips").replaceChildren(...tipos.map(t => {
     const b = el("button", t); b.setAttribute("aria-pressed", t === tipo);
     b.onclick = () => { tipo = t; mostrar(); };
@@ -329,7 +330,7 @@ function mostrar(){
   clearInterval(giro); $("inicio").replaceChildren();
   chips();
   const q = $("busca").value.toLowerCase();
-  const itens = POSTS.filter(p => (atual === "Início" ? p[0] !== "Loja" : p[0] === atual) && (p[1] + p[2]).toLowerCase().includes(q) && (!["Notícias Geek","Jogos","Downloads","Loja"].includes(atual) || tipo === "Todos" || p[6] === tipo));
+  const itens = POSTS.filter(p => (atual === "Início" ? p[0] !== "Loja" : p[0] === atual) && (p[1] + p[2]).toLowerCase().includes(q) && (!["Notícias Geek","Tutoriais","Jogos","Downloads","Loja"].includes(atual) || tipo === "Todos" || p[6] === tipo));
   $("titulo").textContent = atual === "Início" ? "Mais recentes" : atual;
   const estante = atual === "Downloads", loja = atual === "Loja";
   vitrine(loja);
@@ -424,7 +425,7 @@ function desenharMateria(art, m, src){
     const r = t.match(/^(!?)\[([^\]]*)\]\(([^)\s]+)\)$/);
     if (r && ok(r[3])) {
       if (r[1]) { const i = novo("img"); i.src = src(r[3]); i.alt = r[2]; alvo.append(i); }
-      else { const a = novo("a", r[2] || r[3]); a.href = r[3]; a.target = "_blank"; a.rel = "noopener"; alvo.append(a); }
+      else { const bt = /^bot[aã]o:/i.test(r[2]); const a = novo("a", r[2].replace(/^bot[aã]o:\s*/i, "") || (bt ? "Clique aqui" : r[3]), bt ? "botao" : ""); a.href = r[3]; a.target = "_blank"; a.rel = "noopener"; alvo.append(a); }
     } else if (/^\*\*.+\*\*$/.test(t)) alvo.append(novo("strong", t.slice(2, -2)));
     else alvo.append(t);
   });
@@ -453,7 +454,7 @@ function desenharMateria(art, m, src){
 
 function rota(){
   const pag = document.getElementById("pagina"), art = pag.querySelector("article"), h = location.hash;
-  const p = POSTS.find(p => (h.startsWith("#m-") && p[0] === "Notícias Geek" && p[3] === h) || (p[0] === "Jogos" && h === "#j-" + encodeURIComponent(p[3])));
+  const p = POSTS.find(p => (h.startsWith("#m-") && ["Notícias Geek","Tutoriais"].includes(p[0]) && p[3] === h) || (p[0] === "Jogos" && h === "#j-" + encodeURIComponent(p[3])));
   art.replaceChildren();
   pag.hidden = !p; document.querySelector("main").hidden = !!p;
   if (!p) return;
@@ -493,7 +494,7 @@ function sair(){
   rota(); mostrar();
 }
 jogar = (titulo, url) => { location.hash = "j-" + encodeURIComponent(url); };
-POSTS.forEach(p => { if (p[0] === "Notícias Geek") { p.fonte = p[3]; p[3] = "#m-" + encodeURIComponent(p[5] || p[1]); } });
+POSTS.forEach(p => { if (["Notícias Geek","Tutoriais"].includes(p[0])) { p.fonte = p[3]; p[3] = "#m-" + encodeURIComponent(p[5] || p[1]); } });
 mostrar();
 document.getElementById("voltar").onclick = () => { sair(); scrollTo(0, 0); };
 document.getElementById("menu").addEventListener("click", sair, true);
