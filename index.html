@@ -61,6 +61,42 @@ main.larga{grid-template-columns:minmax(0,1fr)}main.larga aside{display:none}
 .livro .capa{aspect-ratio:2/3;background-size:contain;background-repeat:no-repeat;background-color:#111}
 .livro .info{display:flex;flex-direction:column;gap:6px;padding:12px;flex:1}
 .livro .baixar{margin-top:auto;display:block;text-align:center;background:#2563eb;color:#fff;border-radius:6px;padding:10px;font-weight:600}
+/* estilo painel claro */
+:root{color-scheme:light;--fundo:#f8f8f6!important;--caixa:#fff!important;--texto:#111827!important;--suave:#5b6472!important}
+body{padding-left:220px}
+header{background:var(--fundo);color:var(--texto);border-bottom:1px solid #d9dbe0}
+header .w,main.w,footer .w{max-width:none;padding-left:36px;padding-right:36px}
+header input{margin-left:0;width:min(600px,100%);background:transparent}
+header h1{position:fixed;left:0;top:0;width:220px;padding:18px 20px;font-size:1.2rem;background:#f8f8f6;border-right:1px solid #d9dbe0}
+header .w{justify-content:flex-start;min-height:64px}
+nav{position:fixed;left:0;top:80px;bottom:0;width:220px;background:#f8f8f6;color:#111827;border-right:1px solid #d9dbe0;z-index:3}
+nav .w{flex-direction:column;counter-reset:n;padding:12px}
+nav button{text-align:left;border:0;border-radius:6px;counter-increment:n}
+nav button::before{content:"0" counter(n);font:12px ui-monospace,monospace;opacity:.6;margin-right:12px}
+nav button[aria-pressed=true]{background:#2563eb;color:#fff}
+#canal{position:fixed;left:20px;bottom:14px;z-index:4;background:none;color:#2563eb;padding:0;font:13px ui-monospace,monospace}
+main{grid-template-columns:minmax(0,1fr)}
+aside,aside section{display:contents}aside h2,aside p,aside br,aside ol{display:none}
+h2{font-size:1.9rem}
+.sobre{display:flex;justify-content:space-between;font:12px ui-monospace,monospace;color:var(--suave);text-transform:uppercase}
+#chips button{background:#fff;color:#111827;border-color:#d1d5db;border-radius:99px;font-size:.8rem}
+#chips button[aria-pressed=true]{background:#2563eb;color:#fff}
+#lista:not(.estante){display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);column-gap:28px;align-content:start;align-items:start}
+#lista:not(.estante) .post{grid-column:2;grid-template-columns:1fr;background:none;border:0;border-bottom:1px solid #d9dbe0;border-radius:0;margin:0}
+#lista:not(.estante) .post>div:last-child{padding:14px 0}
+#lista:not(.estante) .post .capa{display:none}
+#lista:not(.estante) .post:first-child{grid-column:1;grid-row:1/span 30}
+#lista:not(.estante) .post:first-child .capa{display:grid}
+#lista>p{grid-column:1/-1}
+footer{background:none;color:var(--suave)}
+@media(max-width:760px){body{padding-left:0}header h1,#canal,nav{position:static;width:auto}nav .w{flex-direction:row}header .w,main.w{padding-left:16px;padding-right:16px}#lista:not(.estante){grid-template-columns:minmax(0,1fr)}#lista:not(.estante) .post,#lista:not(.estante) .post:first-child{grid-column:1;grid-row:auto}}
+#vitrine a.oferta{display:flex;gap:16px;align-items:center;background:#111;color:#fff;padding:14px;border-radius:8px;margin-bottom:12px}
+#vitrine img{width:64px;height:64px;object-fit:cover}#vitrine b{color:#fbbf24}
+.vantagens{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.vantagens div{background:#fff;border:1px solid #d1d5db;border-radius:6px;padding:12px;font-size:.85rem}.vantagens strong{display:block}
+.loja .livro .capa{aspect-ratio:1;background-color:#fff}.preco{color:#ea580c;font-size:1.15rem;font-weight:700}
+.loja .livro .baixar{background:#fff;color:#111827;border:1px solid #d1d5db}
+main.w{padding-top:24px}
 </style>
 </head>
 <body>
@@ -71,7 +107,9 @@ main.larga{grid-template-columns:minmax(0,1fr)}main.larga aside{display:none}
 <nav aria-label="Categorias"><div class="w" id="menu"></div></nav>
 <main class="w">
   <div>
+    <div class="sobre"><span>Sistema / Feed</span><span id="hoje"></span></div>
     <h2 id="titulo"></h2>
+    <div id="vitrine"></div>
     <div id="chips"></div>
     <div id="lista" aria-live="polite"></div>
   </div>
@@ -89,7 +127,7 @@ main.larga{grid-template-columns:minmax(0,1fr)}main.larga aside{display:none}
 <footer><div class="w" id="rodape"></div></footer>
 
 <script>const POSTS=[];function adicionar(c,l){l.forEach(i=>POSTS.push([c,...i]))}</script>
-<script>for (const f of ["config","noticias","tutoriais","downloads","jogos","cursos"]) document.write(`<script src="dados/${f}.js?v=${Date.now()}"><\/script>`);</script>
+<script>for (const f of ["config","noticias","tutoriais","downloads","jogos","cursos","loja"]) document.write(`<script src="dados/${f}.js?v=${Date.now()}"><\/script>`);</script>
 <script>
 POSTS.sort((a, b) => String(b[5] || "").localeCompare(String(a[5] || "")));
 const ICONES = ["📰","🛠️","⬇️","🎮","🎓","📺"];
@@ -118,22 +156,55 @@ $("player").onclose = () => $("quadro").src = "about:blank";
 $("reiniciar").onclick = () => $("quadro").src = $("abrir").href;
 $("cheia").onclick = () => $("quadro").requestFullscreen?.();
 function chips(){
-  const tipos = ["Jogos","Downloads"].includes(atual) ? ["Todos", ...new Set(POSTS.filter(p => p[0] === atual && p[6]).map(p => p[6]))] : [];
+  const tipos = ["Notícias Geek","Jogos","Downloads","Loja"].includes(atual) ? ["Todos", ...new Set(POSTS.filter(p => p[0] === atual && p[6]).map(p => p[6]))] : [];
   $("chips").replaceChildren(...tipos.map(t => {
     const b = el("button", t); b.setAttribute("aria-pressed", t === tipo);
     b.onclick = () => { tipo = t; mostrar(); };
     return b;
   }));
 }
+const numero = v => Number(String(v || "").replace(/\./g, "").replace(",", "."));
+const desconto = (novo, antigo) => numero(novo) && numero(antigo) ? Math.round((1 - numero(novo) / numero(antigo)) * 100) : 0;
+function vitrine(ativa){
+  $("vitrine").replaceChildren();
+  if (!ativa) return;
+  const melhor = POSTS.filter(p => p[0] === "Loja" && desconto(p[8], p[9]) > 0).sort((a, b) => desconto(b[8], b[9]) - desconto(a[8], a[9]))[0];
+  if (melhor) {
+    const a = link(melhor[3]); a.className = "oferta";
+    const foto = el("img"); foto.src = melhor[4]; foto.alt = ""; foto.hidden = !melhor[4];
+    a.append(el("b", "OFERTA"), foto, el("span", `${melhor[1]} · R$ ${melhor[8]} (-${desconto(melhor[8], melhor[9])}%)`));
+    $("vitrine").append(a);
+  }
+  const caixa = el("div", "", "vantagens");
+  [["Compra na loja oficial","O pagamento é feito no site da loja."],["Você apoia o canal","Podemos receber comissão pelos links."],["Curadoria nerd","Produtos escolhidos para o público do canal."]].forEach(([t, d]) => {
+    const c = el("div"); c.append(el("strong", t), d); caixa.append(c);
+  });
+  $("vitrine").append(caixa);
+}
 function mostrar(){
   chips();
   const q = $("busca").value.toLowerCase();
-  const itens = POSTS.filter(p => (atual === "Início" || p[0] === atual) && (p[1] + p[2]).toLowerCase().includes(q) && (!["Jogos","Downloads"].includes(atual) || tipo === "Todos" || p[6] === tipo));
+  const itens = POSTS.filter(p => (atual === "Início" ? p[0] !== "Loja" : p[0] === atual) && (p[1] + p[2]).toLowerCase().includes(q) && (!["Notícias Geek","Jogos","Downloads","Loja"].includes(atual) || tipo === "Todos" || p[6] === tipo));
   $("titulo").textContent = atual === "Início" ? "Mais recentes" : atual;
-  const estante = atual === "Downloads";
-  $("lista").className = estante ? "estante" : "";
-  document.querySelector("main").classList.toggle("larga", estante);
-  $("lista").replaceChildren(...itens.map(([cat, titulo, desc, url, img, , sub, formato, tamanho]) => {
+  const estante = atual === "Downloads", loja = atual === "Loja";
+  vitrine(loja);
+  $("lista").className = loja ? "estante loja" : estante ? "estante" : "";
+  document.querySelector("main").classList.toggle("larga", estante || loja);
+  $("lista").replaceChildren(...itens.map(([cat, titulo, desc, url, img, data, sub, formato, tamanho, antigo, specs]) => {
+    if (loja) {
+      const card = el("div", "", "livro"), capa = el("div", img ? "" : "🛒", "capa"), info = el("div", "", "info");
+      if (img) capa.style.backgroundImage = `url("${img}")`;
+      info.append(el("h3", titulo), el("span", sub, "tag"), el("p", desc));
+      if (antigo) info.append(el("s", "R$ " + antigo));
+      info.append(el("span", tamanho ? "R$ " + tamanho : "Ver preço na loja", "preco"));
+      const off = desconto(tamanho, antigo);
+      if (off > 0) info.append(el("span", off + "% OFF", "tag"));
+      const b = link(url); b.className = "baixar"; b.textContent = "Ver na " + (formato || "loja parceira") + " ↗";
+      if (specs) { const s = el("details"), pre = el("p", specs); pre.style.whiteSpace = "pre-line"; s.append(el("summary", "Especificações"), pre); info.append(s); }
+      if (url !== "#") info.append(b);
+      card.append(capa, info);
+      return card;
+    }
     if (estante) {
       const card = el("div", "", "livro"), capa = el("div", img ? "" : "⬇️", "capa"), info = el("div", "", "info");
       if (img) capa.style.backgroundImage = `url("${img}")`;
@@ -146,7 +217,8 @@ function mostrar(){
     const capa = el("div", img ? "" : ICONES[CATEGORIAS.indexOf(cat)], "capa");
     if (img) capa.style.backgroundImage = `url("${img}")`;
     const txt = el("div");
-    txt.append(el("span", cat, "tag"), el("h3", titulo), el("p", desc));
+    txt.append(el("span", sub || cat, "tag"), el("h3", titulo), el("p", desc));
+    if (data) txt.append(el("span", new Date(data).toLocaleDateString("pt-BR"), "tag"));
     a.append(capa, txt);
     return a;
   }));
@@ -158,7 +230,7 @@ document.title = NOME;
 $("nome").textContent = NOME;
 $("rodape").textContent = `© ${new Date().getFullYear()} ${NOME}`;
 $("canal").href = YOUTUBE;
-["Início", ...CATEGORIAS.filter(c => c !== "TV Grátis")].forEach(c => {
+["Início", ...CATEGORIAS.filter(c => c !== "TV Grátis"), "Loja"].forEach(c => {
   const b = el("button", c);
   b.onclick = () => { atual = c; tipo = "Todos"; mostrar(); };
   $("menu").append(b);
@@ -168,6 +240,8 @@ POSTS.slice(0, 4).forEach(p => {
   a.append(el("h3", p[1]));
   li.append(a); $("top").append(li);
 });
+$("hoje").textContent = new Date().toLocaleDateString("pt-BR");
+$("canal").textContent = YOUTUBE.match(/@[\w.-]+/)?.[0] || "Canal no YouTube";
 $("busca").oninput = mostrar;
 mostrar();
 </script>
