@@ -47,6 +47,20 @@ header,nav,footer{background:#111827}
 .capa{background-image:linear-gradient(135deg,#2563eb,#111827)}
 .tag{font-family:ui-monospace,monospace;text-transform:uppercase;color:var(--marca);font-size:.75rem}
 .yt{background:var(--marca)}
+:root{color-scheme:dark;--fundo:#0b0c0f!important;--caixa:#1c1d21!important;--texto:#f3f4f6!important;--suave:#9ca3af!important}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#chips button,#barra button,#barra a{font:inherit;background:#1c1d21;color:#fff;border:1px solid #444;border-radius:6px;padding:8px 14px;cursor:pointer}
+#chips button[aria-pressed=true]{background:#2563eb}
+dialog{width:96vw;max-width:1200px;height:90vh;padding:0;border:1px solid #444;background:#111;color:#fff}
+dialog[open]{display:flex;flex-direction:column}
+#barra{display:flex;gap:8px;align-items:center;padding:8px}#barra b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#quadro{flex:1;border:0;width:100%}
+#lista.estante{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;align-items:stretch}
+main.larga{grid-template-columns:minmax(0,1fr)}main.larga aside{display:none}
+.livro{display:flex;flex-direction:column;background:var(--caixa);border:1px solid #8884;border-radius:6px;overflow:hidden}
+.livro .capa{aspect-ratio:2/3;background-size:contain;background-repeat:no-repeat;background-color:#111}
+.livro .info{display:flex;flex-direction:column;gap:6px;padding:12px;flex:1}
+.livro .baixar{margin-top:auto;display:block;text-align:center;background:#2563eb;color:#fff;border-radius:6px;padding:10px;font-weight:600}
 </style>
 </head>
 <body>
@@ -58,7 +72,7 @@ header,nav,footer{background:#111827}
 <main class="w">
   <div>
     <h2 id="titulo"></h2>
-    <iframe id="tv" src="tv/index.html" title="TV Grátis" hidden style="width:100%;height:70vh;border:0;margin-bottom:14px"></iframe>
+    <div id="chips"></div>
     <div id="lista" aria-live="polite"></div>
   </div>
   <aside>
@@ -70,10 +84,12 @@ header,nav,footer{background:#111827}
     <section><h2>Destaques</h2><ol id="top"></ol></section>
   </aside>
 </main>
+<dialog id="player"><div id="barra"><b id="nomejogo"></b><a id="abrir" target="_blank" rel="noopener">Abrir</a><button id="reiniciar">Reiniciar</button><button id="cheia">Tela cheia</button><button id="fechar">Fechar</button></div>
+<iframe id="quadro" title="Jogo" allow="fullscreen; autoplay; gamepad" allowfullscreen sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups"></iframe></dialog>
 <footer><div class="w" id="rodape"></div></footer>
 
 <script>const POSTS=[];function adicionar(c,l){l.forEach(i=>POSTS.push([c,...i]))}</script>
-<script>for (const f of ["config","noticias","tutoriais","downloads","jogos","cursos","tv"]) document.write(`<script src="dados/${f}.js?v=${Date.now()}"><\/script>`);</script>
+<script>for (const f of ["config","noticias","tutoriais","downloads","jogos","cursos"]) document.write(`<script src="dados/${f}.js?v=${Date.now()}"><\/script>`);</script>
 <script>
 POSTS.sort((a, b) => String(b[5] || "").localeCompare(String(a[5] || "")));
 const ICONES = ["📰","🛠️","⬇️","🎮","🎓","📺"];
@@ -86,19 +102,47 @@ function el(tag, texto, classe){
   if (classe) e.className = classe;
   return e;
 }
-function link(url){
+function link(url, jogo){
   const a = el("a");
   a.href = url;
   if (url.startsWith("http")) { a.target = "_blank"; a.rel = "noopener"; }
+  if (jogo && url !== "#") a.onclick = e => { e.preventDefault(); jogar(jogo, url); };
   return a;
 }
+let tipo = "Todos";
+function jogar(titulo, url){
+  $("nomejogo").textContent = titulo; $("quadro").src = url; $("abrir").href = url; $("player").showModal();
+}
+$("fechar").onclick = () => $("player").close();
+$("player").onclose = () => $("quadro").src = "about:blank";
+$("reiniciar").onclick = () => $("quadro").src = $("abrir").href;
+$("cheia").onclick = () => $("quadro").requestFullscreen?.();
+function chips(){
+  const tipos = ["Jogos","Downloads"].includes(atual) ? ["Todos", ...new Set(POSTS.filter(p => p[0] === atual && p[6]).map(p => p[6]))] : [];
+  $("chips").replaceChildren(...tipos.map(t => {
+    const b = el("button", t); b.setAttribute("aria-pressed", t === tipo);
+    b.onclick = () => { tipo = t; mostrar(); };
+    return b;
+  }));
+}
 function mostrar(){
+  chips();
   const q = $("busca").value.toLowerCase();
-  const itens = POSTS.filter(p => (atual === "Início" || p[0] === atual) && (p[1] + p[2]).toLowerCase().includes(q));
+  const itens = POSTS.filter(p => (atual === "Início" || p[0] === atual) && (p[1] + p[2]).toLowerCase().includes(q) && (!["Jogos","Downloads"].includes(atual) || tipo === "Todos" || p[6] === tipo));
   $("titulo").textContent = atual === "Início" ? "Mais recentes" : atual;
-  $("tv").hidden = atual !== "TV Grátis";
-  $("lista").replaceChildren(...itens.map(([cat, titulo, desc, url, img]) => {
-    const a = link(url); a.className = "post";
+  const estante = atual === "Downloads";
+  $("lista").className = estante ? "estante" : "";
+  document.querySelector("main").classList.toggle("larga", estante);
+  $("lista").replaceChildren(...itens.map(([cat, titulo, desc, url, img, , sub, formato, tamanho]) => {
+    if (estante) {
+      const card = el("div", "", "livro"), capa = el("div", img ? "" : "⬇️", "capa"), info = el("div", "", "info");
+      if (img) capa.style.backgroundImage = `url("${img}")`;
+      info.append(el("span", sub || cat, "tag"), el("h3", titulo), el("p", desc), el("span", [formato, tamanho].filter(Boolean).join(" · "), "tag"));
+      if (url !== "#") { const b = link(url); b.className = "baixar"; b.textContent = "⬇ Baixar"; info.append(b); }
+      card.append(capa, info);
+      return card;
+    }
+    const a = link(url, cat === "Jogos" && titulo); a.className = "post";
     const capa = el("div", img ? "" : ICONES[CATEGORIAS.indexOf(cat)], "capa");
     if (img) capa.style.backgroundImage = `url("${img}")`;
     const txt = el("div");
@@ -114,13 +158,13 @@ document.title = NOME;
 $("nome").textContent = NOME;
 $("rodape").textContent = `© ${new Date().getFullYear()} ${NOME}`;
 $("canal").href = YOUTUBE;
-["Início", ...CATEGORIAS].forEach(c => {
+["Início", ...CATEGORIAS.filter(c => c !== "TV Grátis")].forEach(c => {
   const b = el("button", c);
-  b.onclick = () => { atual = c; mostrar(); };
+  b.onclick = () => { atual = c; tipo = "Todos"; mostrar(); };
   $("menu").append(b);
 });
 POSTS.slice(0, 4).forEach(p => {
-  const li = el("li"), a = link(p[3]);
+  const li = el("li"), a = link(p[3], p[0] === "Jogos" && p[1]);
   a.append(el("h3", p[1]));
   li.append(a); $("top").append(li);
 });
