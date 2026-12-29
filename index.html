@@ -122,6 +122,19 @@ body.fechado{padding-left:68px}
 .fechado #recolher{left:52px}
 @media(max-width:760px){#recolher{display:none}body.fechado{padding-left:0}.fechado nav{width:auto}}
 </style>
+<style>
+body.escuro{--fundo:#0b0c0f!important;--caixa:#1c1d21!important;--texto:#f3f4f6!important;--suave:#9ca3af!important}
+.escuro nav,.escuro header h1{background:#0b0c0f;color:#fff;border-color:#26272d}.escuro header{border-color:#26272d}
+.jogar{align-self:flex-start;margin-top:14px;background:#fff;color:#111;border-radius:99px;padding:10px 22px}
+.secao{display:flex;justify-content:space-between;align-items:center;margin-top:24px}.secao h2{font-size:1.1rem}
+.fileira{display:grid;grid-auto-flow:column;grid-auto-columns:220px;gap:12px;overflow-x:auto;padding-bottom:8px}
+.todos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.jogo .capa{position:relative;border:1px solid #333;border-radius:4px}.jogo h3{font-size:.9rem;margin:8px 0}
+.jogo small{position:absolute;top:8px;left:8px;background:#000b;color:#fff;font-size:.65rem;text-transform:uppercase;padding:2px 8px;border-radius:3px}
+.categorias{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.categorias button{text-align:left;background:#1c1d21;color:#fff;border:1px solid #333;border-radius:5px;padding:12px 16px;cursor:pointer}
+.categorias button[aria-pressed=true]{background:#2563eb}.categorias small{display:block;opacity:.6;text-transform:uppercase;font-size:.7rem}
+</style>
 </head>
 <body>
 <header><div class="w">
@@ -174,7 +187,8 @@ function link(url, jogo){
 }
 let tipo = "Todos";
 function jogar(titulo, url){
-  $("nomejogo").textContent = titulo; $("quadro").src = url; $("abrir").href = url; $("player").showModal();
+  const controles = POSTS.find(p => p[0] === "Jogos" && p[3] === url)?.[7];
+  $("nomejogo").textContent = controles ? `${titulo} · Controles: ${controles}` : titulo; $("quadro").src = url; $("abrir").href = url; $("player").showModal();
 }
 $("fechar").onclick = () => $("player").close();
 $("player").onclose = () => $("quadro").src = "about:blank";
@@ -214,9 +228,7 @@ function capaDe(p, classe = "capa"){
 }
 const abrir = (p, classe) => { const a = link(p[3], p[0] === "Jogos" && p[1]); a.className = classe; return a; };
 const rotulo = p => el("span", p[6] || p[0], "tag");
-function montarInicio(){
-  const caixa = $("inicio"), noticias = POSTS.filter(p => p[0] === "Notícias Geek");
-  const destaques = noticias.slice(0, 5);
+function carrossel(destaques, caixa){
   if (destaques.length) {
     const car = el("div"); car.id = "carrossel";
     const pontos = el("div", "", "pontos");
@@ -225,6 +237,7 @@ function montarInicio(){
       const s = abrir(p, "slide");
       if (p[4]) s.style.backgroundImage = `linear-gradient(transparent 30%,#000d),url("${p[4]}")`;
       s.append(el("span", p[6] || "Em destaque"), el("h3", p[1]));
+      if (p[0] === "Jogos") s.append(el("b", "▷ Jogar agora", "jogar"));
       return s;
     });
     const ir = n => {
@@ -243,6 +256,37 @@ function montarInicio(){
     }
     ir(0); caixa.append(car);
   }
+}
+function montarJogos(){
+  const caixa = $("inicio"), jogos = POSTS.filter(p => p[0] === "Jogos");
+  if (!jogos.length) { caixa.append(el("p", "Nenhum jogo publicado ainda.")); return; }
+  const cartao = p => {
+    const a = abrir(p, "jogo"), c = capaDe(p);
+    if (p[6]) c.append(el("small", p[6]));
+    a.append(c, el("h3", p[1]));
+    return a;
+  };
+  const titulo = (t, n) => { const d = el("div", "", "secao"); d.append(el("h2", t), el("span", n, "tag")); return d; };
+  const conta = n => n + (n === 1 ? " jogo" : " jogos");
+  caixa.append(el("p", "Roda direto no navegador, sem instalar nada. Escolha um jogo e clique em jogar."));
+  carrossel(jogos.slice(0, 5), caixa);
+  const fileira = el("div", "", "fileira"); fileira.append(...jogos.slice(0, 10).map(cartao));
+  const cats = el("div", "", "categorias");
+  cats.append(...["Todos", ...new Set(jogos.map(p => p[6]).filter(Boolean))].map(c => {
+    const b = el("button"); b.setAttribute("aria-pressed", c === tipo);
+    b.append(el("b", c), el("small", conta(c === "Todos" ? jogos.length : jogos.filter(p => p[6] === c).length)));
+    b.onclick = () => { const y = scrollY; tipo = c; mostrar(); scrollTo(0, y); };
+    return b;
+  }));
+  const filtrados = jogos.filter(p => tipo === "Todos" || p[6] === tipo);
+  const grade = el("div", "", "todos"); grade.append(...filtrados.map(cartao));
+  caixa.append(titulo("Jogar agora", conta(Math.min(jogos.length, 10))), fileira, titulo("Categorias", ""), cats,
+    titulo(tipo === "Todos" ? "Todos os jogos" : tipo, conta(filtrados.length)), grade);
+}
+function montarInicio(){
+  const caixa = $("inicio"), noticias = POSTS.filter(p => p[0] === "Notícias Geek");
+  const destaques = noticias.slice(0, 5);
+  carrossel(destaques, caixa);
   const resto = noticias.slice(5, 11);
   if (resto.length) {
     const grade = el("div", "", "grade");
@@ -309,6 +353,11 @@ function mostrar(){
   const home = atual === "Início" && !q;
   $("titulo").hidden = home; document.querySelector(".sobre").hidden = home;
   if (home) { $("lista").replaceChildren(); document.querySelector("main").classList.add("larga"); montarInicio(); }
+  document.body.classList.toggle("escuro", atual === "Jogos");
+  if (atual === "Jogos" && !q) {
+    $("lista").replaceChildren(); $("chips").replaceChildren(); document.querySelector(".sobre").hidden = true;
+    document.querySelector("main").classList.add("larga"); montarJogos();
+  }
 }
 
 document.title = NOME;
