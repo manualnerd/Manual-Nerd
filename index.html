@@ -502,5 +502,99 @@ document.getElementById("busca").addEventListener("input", sair);
 addEventListener("hashchange", () => { rota(); if (document.getElementById("pagina").hidden) mostrar(); });
 rota();
 </script>
+<style>
+.post,.livro,.jogo,.mini,.grade>a{position:relative}
+.fav{position:absolute;top:8px;right:8px;z-index:1;width:32px;height:32px;border:1px solid #d1d5db;border-radius:50%;background:#fff;color:#2563eb;cursor:pointer;font-size:17px;line-height:1}
+.sugestoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+.sugestoes .capa{aspect-ratio:1;background-size:contain;background-repeat:no-repeat;background-color:#fff}
+</style>
+<script>
+{
+  const ler = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k)) || padrao; } catch { return padrao; } };
+  const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  let favoritos = ler("favoritos", []), vistos = ler("vistos", {});
+  const chave = p => p[0] + "|" + p[1];
+  const palavras = s => String(s || "").toLowerCase().split(/[^a-z0-9à-ú]+/).filter(w => w.length > 2);
+  const registrar = p => {
+    if (p[0] === "Loja") return;
+    for (const w of new Set([...palavras(p[1]), ...palavras(p[6])])) vistos[w] = (vistos[w] || 0) + 1;
+    guardar("vistos", vistos);
+  };
+  const sugeridos = () => {
+    const nota = p => [...new Set([...palavras(p[1]), ...palavras(p[6])])].reduce((s, w) => s + (vistos[w] || 0), 0);
+    return POSTS.filter(p => p[0] === "Loja").sort((a, b) => nota(b) - nota(a) || desconto(b[8], b[9]) - desconto(a[8], a[9])).slice(0, 4);
+  };
+  const cartao = p => {
+    const a = abrir(p, p[0] === "Loja" ? "jogo" : "mini");
+    const txt = el("div"); txt.append(el("h3", p[1]));
+    if (p[0] === "Loja" && p[8]) txt.append(el("span", "R$ " + p[8], "preco"));
+    a.append(capaDe(p), txt);
+    return a;
+  };
+  const vitrineSugestoes = () => {
+    const itens = sugeridos(), caixa = el("div");
+    if (!itens.length) return caixa;
+    const grade = el("div", "", "sugestoes"); grade.append(...itens.map(cartao));
+    caixa.append(el("h2", "Sugestões para você"), grade);
+    return caixa;
+  };
+  function marcar(){
+    document.querySelectorAll("main h3").forEach(t => {
+      const card = t.closest(".post,.livro,.jogo,.mini,.grade>a");
+      if (!card || card.querySelector(".fav")) return;
+      const p = POSTS.find(p => p[1] === t.textContent);
+      if (!p) return;
+      card.dataset.k = chave(p);
+      const b = el("button", "", "fav"); b.type = "button";
+      const pintar = () => { const tem = favoritos.includes(chave(p)); b.textContent = tem ? "♥" : "♡"; b.setAttribute("aria-label", tem ? "Remover dos favoritos" : "Favoritar"); };
+      b.onclick = e => {
+        e.preventDefault(); e.stopPropagation();
+        favoritos = favoritos.includes(chave(p)) ? favoritos.filter(k => k !== chave(p)) : [...favoritos, chave(p)];
+        guardar("favoritos", favoritos); pintar();
+        if (atual === "Perfil") mostrar();
+      };
+      pintar(); card.append(b);
+    });
+  }
+  function montarPerfil(){
+    const caixa = $("inicio");
+    caixa.append(el("p", "Seus favoritos ficam salvos neste navegador."));
+    const blocos = el("div", "", "blocos");
+    [["Lista de desejos","Loja"],["Notícias favoritas","Notícias Geek"],["Tutoriais favoritos","Tutoriais"],["Downloads favoritos","Downloads"],["Jogos favoritos","Jogos"],["Meus cursos","Cursos"]].forEach(([nome, cat]) => {
+      const itens = POSTS.filter(p => p[0] === cat && favoritos.includes(chave(p)));
+      const bloco = el("section", "", "bloco"), topo = el("header");
+      topo.append(el("b", nome), el("span", String(itens.length)));
+      bloco.append(topo, ...(itens.length ? itens.map(cartao) : [el("p", "Toque no ♡ para salvar aqui.", "mini")]));
+      blocos.append(bloco);
+    });
+    caixa.append(blocos, vitrineSugestoes());
+  }
+  const antes = mostrar;
+  mostrar = function(){
+    antes();
+    if (atual === "Perfil") {
+      $("titulo").textContent = "Meu Perfil"; $("lista").replaceChildren(); $("chips").replaceChildren();
+      document.querySelector("main").classList.add("larga"); montarPerfil();
+    }
+    if (atual === "Loja" && !$("busca").value && Object.keys(vistos).length) $("vitrine").append(vitrineSugestoes());
+    marcar();
+  };
+  $("busca").oninput = mostrar;
+  const b = el("button", "Perfil"); b.dataset.i = "👤"; b.title = "Perfil";
+  b.onclick = () => { sair(); atual = "Perfil"; mostrar(); };
+  $("menu").append(b);
+  // o que a pessoa acessa alimenta as sugestões
+  document.querySelector("main").addEventListener("click", e => {
+    if (e.target.closest(".fav")) return;
+    const card = e.target.closest("[data-k]"), p = card && POSTS.find(p => chave(p) === card.dataset.k);
+    if (p) registrar(p);
+  }, true);
+  document.querySelector("main").addEventListener("click", e => {
+    const a = e.target.closest(".slide"), t = a && a.querySelector("h3"), p = t && POSTS.find(p => p[1] === t.textContent);
+    if (p) registrar(p);
+  }, true);
+  mostrar();
+}
+</script>
 </body>
 </html>
