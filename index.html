@@ -214,7 +214,7 @@ $("player").onclose = () => $("quadro").src = "about:blank";
 $("reiniciar").onclick = () => $("quadro").src = $("abrir").href;
 $("cheia").onclick = () => $("quadro").requestFullscreen?.();
 function chips(){
-  const tipos = ["Notícias Geek","Tutoriais","Jogos","Downloads","Loja"].includes(atual) ? ["Todos", ...new Set(POSTS.filter(p => p[0] === atual && p[6]).map(p => p[6]))] : [];
+  const tipos = ["Notícias Geek","Tutoriais","Jogos","Downloads","Loja","Cursos"].includes(atual) ? ["Todos", ...new Set(POSTS.filter(p => p[0] === atual && p[6]).map(p => p[6]))] : [];
   $("chips").replaceChildren(...tipos.map(t => {
     const b = el("button", t); b.setAttribute("aria-pressed", t === tipo);
     b.onclick = () => { tipo = t; mostrar(); };
@@ -330,7 +330,7 @@ function mostrar(){
   clearInterval(giro); $("inicio").replaceChildren();
   chips();
   const q = $("busca").value.toLowerCase();
-  const itens = POSTS.filter(p => (atual === "Início" ? p[0] !== "Loja" : p[0] === atual) && (p[1] + p[2]).toLowerCase().includes(q) && (!["Notícias Geek","Tutoriais","Jogos","Downloads","Loja"].includes(atual) || tipo === "Todos" || p[6] === tipo));
+  const itens = POSTS.filter(p => (atual === "Início" ? p[0] !== "Loja" : p[0] === atual) && (p[1] + p[2]).toLowerCase().includes(q) && (!["Notícias Geek","Tutoriais","Jogos","Downloads","Loja","Cursos"].includes(atual) || tipo === "Todos" || p[6] === tipo));
   $("titulo").textContent = atual === "Início" ? "Mais recentes" : atual;
   const estante = atual === "Downloads", loja = atual === "Loja";
   vitrine(loja);
