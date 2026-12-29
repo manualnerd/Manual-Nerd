@@ -139,7 +139,18 @@ body.escuro{--fundo:#0b0c0f!important;--caixa:#1c1d21!important;--texto:#f3f4f6!
 #materia{width:min(820px,96vw);height:92vh;padding:20px 28px;background:var(--caixa);color:var(--texto)}
 #materia article>*{display:block;margin:12px 0}#materia img{max-width:100%}#materia iframe,#materia video{width:100%;aspect-ratio:16/9;border:0}
 #materia a{color:#2563eb;text-decoration:underline}
-#voltar{float:right;cursor:pointer;padding:6px 12px}
+
+</style>
+<style>
+.leitura>*{display:block;margin:14px 0}.leitura h1{font-size:2.2rem;line-height:1.15}.leitura h2{font-size:1.4rem;border:0;padding:0}
+.leitura ul,.leitura ol{padding-left:24px}.leitura img{max-width:100%}.leitura .capona{width:100%}.leitura .resumo{font-size:1.15rem}
+.leitura iframe,.leitura video{width:100%;aspect-ratio:16/9;border:0}.leitura a{color:#2563eb;text-decoration:underline}
+.leitura .acoes{display:flex;flex-wrap:wrap;gap:10px;border-top:1px solid #8884;padding-top:16px}.leitura .acoes a{border:1px solid #8886;border-radius:6px;padding:10px 18px;text-decoration:none;color:inherit}.leitura .acoes a.principal{background:#2563eb;color:#fff}
+#pagina{max-width:900px;padding-top:24px;padding-bottom:40px}#pagina.jogando{max-width:1400px}
+#voltar{font:inherit;background:none;color:inherit;border:1px solid #8886;border-radius:6px;padding:8px 14px;cursor:pointer}
+.console{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#111;color:#fff;padding:10px;margin-bottom:0!important}.console b{flex:1}
+.console a,.console button{font:inherit;background:none;border:1px solid #555;border-radius:4px;color:#fff!important;padding:4px 10px;cursor:pointer;text-decoration:none!important}
+#pagina.jogando iframe{height:72vh;aspect-ratio:auto;margin-top:0;background:#000}
 </style>
 </head>
 <body>
@@ -168,6 +179,7 @@ body.escuro{--fundo:#0b0c0f!important;--caixa:#1c1d21!important;--texto:#f3f4f6!
 </main>
 <dialog id="player"><div id="barra"><b id="nomejogo"></b><a id="abrir" target="_blank" rel="noopener">Abrir</a><button id="reiniciar">Reiniciar</button><button id="cheia">Tela cheia</button><button id="fechar">Fechar</button></div>
 <iframe id="quadro" title="Jogo" allow="fullscreen; autoplay; gamepad" allowfullscreen sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups"></iframe></dialog>
+<div id="pagina" class="w" hidden><button id="voltar">← Voltar</button><article class="leitura"></article></div>
 <footer><div class="w" id="rodape"></div></footer>
 
 <script>const POSTS=[];function adicionar(c,l){l.forEach(i=>POSTS.push([c,...i]))}</script>
@@ -403,51 +415,91 @@ mostrar();
   aplicar(f);
 }
 </script>
-<dialog id="materia"><button id="voltar">✕ Fechar</button><article></article></dialog>
 <script>
-const seguro = u => /^(https?:\/\/|img\/)/i.test(u);
-function texto(alvo, s){
-  s.split(/(!?\[[^\]]*\]\([^)\s]+\)|\*\*[^*]+\*\*)/).forEach(parte => {
-    const m = parte.match(/^(!?)\[([^\]]*)\]\(([^)\s]+)\)$/);
-    if (m && seguro(m[3])) {
-      if (m[1]) { const i = el("img"); i.src = m[3]; i.alt = m[2]; alvo.append(i); }
-      else { const a = link(m[3]); a.textContent = m[2] || m[3]; alvo.append(a); }
-    } else if (/^\*\*.+\*\*$/.test(parte)) alvo.append(el("strong", parte.slice(2, -2)));
-    else alvo.append(parte);
+// desenha a matéria (mesmo código no site e na pré-visualização)
+function desenharMateria(art, m, src){
+  const novo = (tag, txt, cls) => { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; return e; };
+  const ok = u => /^(https?:\/\/|img\/|blob:)/i.test(u);
+  const inline = (alvo, s) => s.split(/(!?\[[^\]]*\]\([^)\s]+\)|\*\*[^*]+\*\*)/).forEach(t => {
+    const r = t.match(/^(!?)\[([^\]]*)\]\(([^)\s]+)\)$/);
+    if (r && ok(r[3])) {
+      if (r[1]) { const i = novo("img"); i.src = src(r[3]); i.alt = r[2]; alvo.append(i); }
+      else { const a = novo("a", r[2] || r[3]); a.href = r[3]; a.target = "_blank"; a.rel = "noopener"; alvo.append(a); }
+    } else if (/^\*\*.+\*\*$/.test(t)) alvo.append(novo("strong", t.slice(2, -2)));
+    else alvo.append(t);
   });
+  art.replaceChildren(novo("span", m.cat, "tag"), novo("h1", m.titulo),
+    novo("span", [m.data && new Date(m.data).toLocaleDateString("pt-BR"), m.autor].filter(Boolean).join(" · "), "tag"));
+  if (m.capa) { const i = novo("img", "", "capona"); i.src = src(m.capa); i.alt = ""; art.append(i); }
+  art.append(novo("p", m.resumo, "resumo"));
+  let lista = null;
+  (m.conteudo || "").split("\n").forEach(l => {
+    if (!l.trim()) { lista = null; return; }
+    const item = l.match(/^\s*([-*]|\d+\.)\s+(.*)/);
+    if (item) {
+      const tipo = /\d/.test(item[1]) ? "OL" : "UL";
+      if (!lista || lista.tagName !== tipo) { lista = novo(tipo); art.append(lista); }
+      const li = novo("li"); inline(li, item[2]); lista.append(li); return;
+    }
+    lista = null;
+    const t = l.match(/^(#{1,3})\s+(.*)/), e = novo(t ? (t[1].length < 3 ? "h2" : "h3") : "p");
+    inline(e, t ? t[2] : l); art.append(e);
+  });
+  // vídeo sempre no final
+  const yt = (m.video || "").match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/);
+  if (yt) { const f = novo("iframe"); f.src = "https://www.youtube.com/embed/" + yt[1]; f.title = "Vídeo"; f.allowFullscreen = true; art.append(f); }
+  else if (/^https?:\/\//i.test(m.video || "")) { const v = novo("video"); v.src = m.video; v.controls = true; art.append(v); }
 }
-function abrirMateria(){
-  const d = document.getElementById("materia");
-  const p = POSTS.find(p => p[0] === "Notícias Geek" && p[3] === location.hash);
-  if (!p) { if (d.open) d.close(); return; }
-  const art = d.querySelector("article");
-  art.replaceChildren(el("span", p[6] || p[0], "tag"), el("h2", p[1]), el("p", p[2]),
-    el("span", [p[5] && new Date(p[5]).toLocaleDateString("pt-BR"), p[7]].filter(Boolean).join(" · "), "tag"));
-  if (p[4]) { const i = el("img"); i.src = p[4]; i.alt = ""; art.append(i); }
-  const yt = (p[8] || "").match(/(?:youtu\.be\/|[?&]v=|shorts\/)([\w-]{11})/);
-  if (yt) { const f = el("iframe"); f.src = "https://www.youtube.com/embed/" + yt[1]; f.title = "Vídeo"; f.allowFullscreen = true; art.append(f); }
-  else if (seguro(p[8] || "")) { const v = el("video"); v.src = p[8]; v.controls = true; art.append(v); }
-  (p[11] || "").split("\n").forEach(l => {
-    if (!l.trim()) return;
-    const t = l.match(/^(#{1,3})\s+(.*)/), e = el(t ? "h3" : "p");
-    texto(e, t ? t[2] : l); art.append(e);
-  });
-  [["Downloads", p[9], "⬇ Baixar: "], ["Loja", p[10], "🛒 Ver produto: "]].forEach(([cat, nome, r]) => {
-    const item = nome && POSTS.find(i => i[0] === cat && i[1] === nome);
-    if (item && item[3] !== "#") { const a = link(item[3]); a.className = "vinculo"; a.textContent = r + nome; art.append(a); }
-  });
-  if (p.fonte && p.fonte !== "#") { const a = link(p.fonte); a.className = "vinculo"; a.textContent = "Abrir link"; art.append(a); }
-  if (!d.open) d.showModal();
-  d.scrollTop = 0;
+
+function rota(){
+  const pag = document.getElementById("pagina"), art = pag.querySelector("article"), h = location.hash;
+  const p = POSTS.find(p => (h.startsWith("#m-") && p[0] === "Notícias Geek" && p[3] === h) || (p[0] === "Jogos" && h === "#j-" + encodeURIComponent(p[3])));
+  art.replaceChildren();
+  pag.hidden = !p; document.querySelector("main").hidden = !!p;
+  if (!p) return;
+  clearInterval(giro);
+  const jogo = p[0] === "Jogos";
+  document.body.classList.toggle("escuro", jogo);
+  pag.classList.toggle("jogando", jogo);
+  if (jogo) {
+    const barra = el("div", "", "console"), quadro = el("iframe");
+    quadro.title = p[1]; quadro.allow = "fullscreen; autoplay; gamepad"; quadro.allowFullscreen = true;
+    quadro.setAttribute("sandbox", "allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups");
+    quadro.src = p[3];
+    const abre = link(p[3]); abre.textContent = "Abrir ↗"; abre.target = "_blank";
+    const rec = el("button", "⟳ Reiniciar"), cheia = el("button", "⛶ Tela cheia");
+    rec.onclick = () => quadro.src = p[3]; cheia.onclick = () => quadro.requestFullscreen?.();
+    barra.append(el("b", "Console · " + p[1]), abre, rec, cheia);
+    art.append(el("span", p[6] || "Jogo", "tag"), el("h1", p[1]), barra, quadro);
+    if (p[7]) art.append(el("p", "Controles: " + p[7]));
+    if (p[2]) art.append(el("p", p[2]));
+  } else {
+    desenharMateria(art, { cat: p[6] || p[0], titulo: p[1], resumo: p[2], capa: p[4], data: p[5], autor: p[7], video: p[8], conteudo: p[11] }, u => u);
+    const acoes = el("div", "", "acoes");
+    const achar = (cat, nome) => nome && POSTS.find(i => i[0] === cat && i[1] === nome && i[3] !== "#");
+    const baixar = achar("Downloads", p[9]), produto = achar("Loja", p[10]);
+    const botao = (url, txt, cls) => { const a = link(url); a.textContent = txt; if (cls) a.className = cls; acoes.append(a); return a; };
+    if (baixar) botao(baixar[3], "⬇ Baixar agora", "principal");
+    if (produto) botao(produto[3], "🛒 Ver produto");
+    if (p.fonte && p.fonte !== "#") botao(p.fonte, "Abrir link");
+    botao("#", "Ver todos os downloads").onclick = e => { e.preventDefault(); sair(); atual = "Downloads"; tipo = "Todos"; mostrar(); };
+    art.append(acoes);
+  }
+  scrollTo(0, 0);
 }
-POSTS.forEach(p => {
-  if (p[0] === "Notícias Geek" && (p[11] || p[8])) { p.fonte = p[3]; p[3] = "#m-" + encodeURIComponent(p[5] || p[1]); }
-});
+function sair(){
+  if (!location.hash) return;
+  history.pushState(null, "", location.pathname + location.search);
+  rota(); mostrar();
+}
+jogar = (titulo, url) => { location.hash = "j-" + encodeURIComponent(url); };
+POSTS.forEach(p => { if (p[0] === "Notícias Geek") { p.fonte = p[3]; p[3] = "#m-" + encodeURIComponent(p[5] || p[1]); } });
 mostrar();
-document.getElementById("voltar").onclick = () => document.getElementById("materia").close();
-document.getElementById("materia").onclose = () => { document.querySelector("#materia article").replaceChildren(); history.replaceState(null, "", location.pathname + location.search); };
-addEventListener("hashchange", abrirMateria);
-abrirMateria();
+document.getElementById("voltar").onclick = () => { sair(); scrollTo(0, 0); };
+document.getElementById("menu").addEventListener("click", sair, true);
+document.getElementById("busca").addEventListener("input", sair);
+addEventListener("hashchange", () => { rota(); if (document.getElementById("pagina").hidden) mostrar(); });
+rota();
 </script>
 </body>
 </html>
