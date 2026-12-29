@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emulador PS1 - Navegador</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #121212;
+      color: #e0e0e0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .painel {
+      background: #1e1e1e;
+      border: 1px solid #333;
+      padding: 28px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+    h1 {
+      margin: 0 0 4px 0;
+      font-size: 22px;
+      color: #ffffff;
+      text-align: center;
+    }
+    .campo {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #262626;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid #383838;
+    }
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .status-bios {
+      font-size: 13px;
+      color: #4caf50;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn-trocar-bios {
+      background: transparent;
+      color: #aaa;
+      border: 1px solid #555;
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 0;
+    }
+    .btn-trocar-bios:hover {
+      color: #fff;
+      border-color: #888;
+      background: #333;
+    }
+    input[type="file"] {
+      color: #ccc;
+      font-size: 13px;
+    }
+    .dica {
+      font-size: 12px;
+      color: #999;
+      margin: 0;
+    }
+    #btn-iniciar {
+      background-color: #0066cc;
+      color: white;
+      border: none;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #btn-iniciar:hover {
+      background-color: #0052a3;
+    }
+    #container-jogo {
+      width: 960px;
+      height: 720px;
+      max-width: 100%;
+      max-height: 90vh;
+      display: none;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="painel" id="menu-inicial">
+    <h1>PlayStation 1 Web</h1>
+
+    <div class="campo">
+      <label for="input-bios">1. BIOS do PS1 (SCPH1001.BIN)</label>
+      <div class="status-bios" id="bios-salva-info">
+        <span>✔ BIOS salva na memória do navegador</span>
+        <button type="button" class="btn-trocar-bios" id="btn-trocar-bios">Trocar</button>
+      </div>
+      <input type="file" id="input-bios" accept=".bin">
+      <p class="dica" id="dica-bios">Selecione o arquivo SCPH1001.BIN uma única vez; ele ficará salvo.</p>
+    </div>
+
+    <div class="campo">
+      <label for="input-rom">2. Arquivo do Jogo</label>
+      <input type="file" id="input-rom" multiple>
+      <p class="dica">Formatos: .chd, .pbp, .iso ou .bin. Para jogos de vários discos, segure Ctrl e selecione todos.</p>
+    </div>
+
+    <button id="btn-iniciar">Iniciar Jogo</button>
+  </div>
+
+  <div id="container-jogo">
+    <div id="game"></div>
+  </div>
+
+  <script>
+    const DB_NAME = 'PS1EmulatorDB';
+    const STORE_NAME = 'biosStore';
+    let biosBlobSalva = null;
+
+    // Abre ou cria banco local no navegador para guardar a BIOS
+    function abrirDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function salvarBiosNoNavegador(file) {
+      const db = await abrirDB();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(file, 'psx_bios');
+    }
+
+    async function carregarBiosSalva() {
+      try {
+        const db = await abrirDB();
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get('psx_bios');
+        req.onsuccess = () => {
+          if (req.result) {
+            biosBlobSalva = req.result;
+            document.getElementById('input-bios').style.display = 'none';
+            document.getElementById('dica-bios').style.display = 'none';
+            document.getElementById('bios-salva-info').style.display = 'flex';
+          }
+        };
+      } catch (e) {
+        console.warn('Não foi possível acessar o armazenamento local:', e);
+      }
+    }
+
+    // Botão para substituir a BIOS caso necessário
+    document.getElementById('btn-trocar-bios').addEventListener('click', () => {
+      biosBlobSalva = null;
+      document.getElementById('bios-salva-info').style.display = 'none';
+      document.getElementById('input-bios').style.display = 'block';
+      document.getElementById('dica-bios').style.display = 'block';
+    });
+
+    // Verifica se já existe BIOS salva ao abrir a página
+    carregarBiosSalva();
+
+    document.getElementById('btn-iniciar').addEventListener('click', async function () {
+      const inputBios = document.getElementById('input-bios').files[0];
+      const arquivosRom = document.getElementById('input-rom').files;
+
+      const arquivoBiosFinal = inputBios || biosBlobSalva;
+
+      if (!arquivoBiosFinal) {
+        alert('Por favor, selecione o arquivo SCPH1001.BIN no campo 1.');
+        return;
+      }
+
+      if (arquivosRom.length === 0) {
+        alert('Por favor, selecione o arquivo do jogo no campo 2.');
+        return;
+      }
+
+      // Salva a BIOS se ela acabou de ser selecionada
+      if (inputBios) {
+        await salvarBiosNoNavegador(inputBios);
+      }
+
+      // Configurações do EmulatorJS
+      window.EJS_player = '#game';
+      window.EJS_core = 'psx';
+      window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+      window.EJS_biosUrl = URL.createObjectURL(arquivoBiosFinal);
+      window.EJS_gameName = arquivosRom[0].name;
+
+      if (arquivosRom.length === 1) {
+        window.EJS_gameUrl = URL.createObjectURL(arquivosRom[0]);
+      } else {
+        window.EJS_gameUrl = Array.from(arquivosRom).map(f => URL.createObjectURL(f));
+      }
+
+      // Alterna a interface para o emulador
+      document.getElementById('menu-inicial').style.display = 'none';
+      document.getElementById('container-jogo').style.display = 'block';
+
+      const script = document.createElement('script');
+      script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+      document.body.appendChild(script);
+    });
+  </script>
+
+</body>
+</html>
