@@ -98,6 +98,30 @@ footer{background:none;color:var(--suave)}
 .loja .livro .baixar{background:#fff;color:#111827;border:1px solid #d1d5db}
 main.w{padding-top:24px}
 </style>
+<style>
+#carrossel{position:relative;aspect-ratio:21/9;min-height:280px;border-radius:10px;overflow:hidden;background:#111827;margin-bottom:28px}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 56px 40px;color:#fff;background:#111827 center/cover}
+.slide h3{font-size:clamp(1.3rem,3vw,2.2rem);line-height:1.2}.slide span{font:12px ui-monospace,monospace;text-transform:uppercase}
+.seta{position:absolute;top:45%;width:38px;height:38px;border:0;border-radius:50%;background:#000a;color:#fff;cursor:pointer}
+.pontos{position:absolute;right:18px;bottom:14px;display:flex;gap:6px}.pontos button{width:10px;height:10px;padding:0;border:0;border-radius:9px;background:#fff6;cursor:pointer}.pontos button.ativo{width:26px;background:#fff}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px;margin-bottom:32px}
+.grade .capa{border-radius:6px;margin-bottom:10px}
+.blocos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:12px}
+.bloco{background:#fff;border:1px solid #d1d5db;border-radius:6px}
+.bloco header{position:static;display:flex;justify-content:space-between;padding:12px;background:none;font:12px ui-monospace,monospace;text-transform:uppercase}
+.bloco header button{border:0;background:none;color:#2563eb;cursor:pointer;font:inherit}
+.mini{display:flex;gap:12px;padding:12px;border-top:1px solid #d1d5db}.mini .capa{width:56px;height:56px;flex:none;font-size:1.3rem;border-radius:4px}.mini h3{font-size:.95rem;font-weight:400}
+</style>
+<style>[hidden]{display:none!important}#lista:empty{display:none!important}</style>
+<style>
+#recolher{position:fixed;left:204px;top:78px;z-index:6;width:32px;height:32px;border:1px solid #d1d5db;border-radius:50%;background:#fff;color:#111827;cursor:pointer}
+body.fechado{padding-left:68px}
+.fechado header h1,.fechado #canal{display:none}.fechado nav{width:68px}
+.fechado nav button{font-size:0;text-align:center;padding:10px 0}
+.fechado nav button::before{content:attr(data-i);font-size:20px;margin:0;opacity:1}
+.fechado #recolher{left:52px}
+@media(max-width:760px){#recolher{display:none}body.fechado{padding-left:0}.fechado nav{width:auto}}
+</style>
 </head>
 <body>
 <header><div class="w">
@@ -111,6 +135,7 @@ main.w{padding-top:24px}
     <h2 id="titulo"></h2>
     <div id="vitrine"></div>
     <div id="chips"></div>
+    <div id="inicio"></div>
     <div id="lista" aria-live="polite"></div>
   </div>
   <aside>
@@ -181,7 +206,64 @@ function vitrine(ativa){
   });
   $("vitrine").append(caixa);
 }
+let giro;
+function capaDe(p, classe = "capa"){
+  const c = el("div", p[4] ? "" : ICONES[CATEGORIAS.indexOf(p[0])] || "🛒", classe);
+  if (p[4]) c.style.backgroundImage = `url("${p[4]}")`;
+  return c;
+}
+const abrir = (p, classe) => { const a = link(p[3], p[0] === "Jogos" && p[1]); a.className = classe; return a; };
+const rotulo = p => el("span", p[6] || p[0], "tag");
+function montarInicio(){
+  const caixa = $("inicio"), noticias = POSTS.filter(p => p[0] === "Notícias Geek");
+  const destaques = noticias.slice(0, 5);
+  if (destaques.length) {
+    const car = el("div"); car.id = "carrossel";
+    const pontos = el("div", "", "pontos");
+    let i = 0;
+    const slides = destaques.map(p => {
+      const s = abrir(p, "slide");
+      if (p[4]) s.style.backgroundImage = `linear-gradient(transparent 30%,#000d),url("${p[4]}")`;
+      s.append(el("span", p[6] || "Em destaque"), el("h3", p[1]));
+      return s;
+    });
+    const ir = n => {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, k) => s.style.display = k === i ? "" : "none");
+      [...pontos.children].forEach((b, k) => b.className = k === i ? "ativo" : "");
+    };
+    car.append(...slides);
+    if (slides.length > 1) {
+      slides.forEach((s, k) => { const b = el("button"); b.setAttribute("aria-label", "Destaque " + (k + 1)); b.onclick = () => ir(k); pontos.append(b); });
+      [["‹", -1, "left", "Anterior"], ["›", 1, "right", "Próximo"]].forEach(([t, passo, lado, nome]) => {
+        const b = el("button", t, "seta"); b.style[lado] = "10px"; b.setAttribute("aria-label", nome); b.onclick = () => ir(i + passo); car.append(b);
+      });
+      car.append(pontos);
+      giro = setInterval(() => { if (!car.matches(":hover")) ir(i + 1); }, 5000);
+    }
+    ir(0); caixa.append(car);
+  }
+  const resto = noticias.slice(5, 11);
+  if (resto.length) {
+    const grade = el("div", "", "grade");
+    resto.forEach(p => { const a = abrir(p, ""); a.append(capaDe(p), rotulo(p), el("h3", p[1])); grade.append(a); });
+    caixa.append(grade);
+  }
+  const blocos = el("div", "", "blocos");
+  ["Notícias Geek","Jogos","Downloads","Tutoriais","Cursos","Loja"].forEach(cat => {
+    const itens = POSTS.filter(p => p[0] === cat).slice(0, 4);
+    if (!itens.length) return;
+    const bloco = el("section", "", "bloco"), topo = el("header"), ver = el("button", "Ver todos →");
+    ver.onclick = () => { atual = cat; tipo = "Todos"; mostrar(); scrollTo(0, 0); };
+    topo.append(el("b", cat), ver); bloco.append(topo);
+    itens.forEach(p => { const a = abrir(p, "mini"), txt = el("div"); txt.append(rotulo(p), el("h3", p[1])); a.append(capaDe(p), txt); bloco.append(a); });
+    blocos.append(bloco);
+  });
+  if (blocos.children.length) caixa.append(el("h2", "Últimas atualizações"), blocos);
+  else caixa.append(el("p", "Nada publicado ainda."));
+}
 function mostrar(){
+  clearInterval(giro); $("inicio").replaceChildren();
   chips();
   const q = $("busca").value.toLowerCase();
   const itens = POSTS.filter(p => (atual === "Início" ? p[0] !== "Loja" : p[0] === atual) && (p[1] + p[2]).toLowerCase().includes(q) && (!["Notícias Geek","Jogos","Downloads","Loja"].includes(atual) || tipo === "Todos" || p[6] === tipo));
@@ -224,6 +306,9 @@ function mostrar(){
   }));
   if (!itens.length) $("lista").append(el("p", "Nada encontrado. Tente outra busca ou categoria."));
   [...$("menu").children].forEach(b => b.setAttribute("aria-pressed", b.textContent === atual));
+  const home = atual === "Início" && !q;
+  $("titulo").hidden = home; document.querySelector(".sobre").hidden = home;
+  if (home) { $("lista").replaceChildren(); document.querySelector("main").classList.add("larga"); montarInicio(); }
 }
 
 document.title = NOME;
@@ -244,6 +329,23 @@ $("hoje").textContent = new Date().toLocaleDateString("pt-BR");
 $("canal").textContent = YOUTUBE.match(/@[\w.-]+/)?.[0] || "Canal no YouTube";
 $("busca").oninput = mostrar;
 mostrar();
+</script>
+<button id="recolher" type="button"></button>
+<script>
+{
+  const icones = ["🏠","📰","🛠️","⬇️","🎮","🎓","🛒"], botao = document.getElementById("recolher");
+  [...document.getElementById("menu").children].forEach((b, i) => { b.dataset.i = icones[i] || "•"; b.title = b.textContent; });
+  const aplicar = f => {
+    document.body.classList.toggle("fechado", f);
+    botao.textContent = f ? "›" : "‹";
+    botao.setAttribute("aria-label", f ? "Expandir menu" : "Recolher menu");
+    botao.setAttribute("aria-expanded", !f);
+    try { localStorage.setItem("menuFechado", f ? "1" : ""); } catch {}
+  };
+  botao.onclick = () => aplicar(!document.body.classList.contains("fechado"));
+  let f = false; try { f = !!localStorage.getItem("menuFechado"); } catch {}
+  aplicar(f);
+}
 </script>
 </body>
 </html>
