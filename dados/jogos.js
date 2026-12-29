@@ -1,4 +1,3 @@
-// Jogos: [título, descrição, link, imagem]. Novos itens no topo.
+// Jogos: [título, descrição, link, imagem, data]
 adicionar("Jogos", [
-  ["Jogos independentes no itch.io","Muitos títulos gratuitos para testar.","https://itch.io/games/free",""],
 ]);

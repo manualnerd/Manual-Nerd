@@ -37,6 +37,16 @@ aside li{margin-bottom:10px}
 .yt{display:block;text-align:center;background:#c4001d;color:#fff;font-weight:600;padding:12px;border-radius:4px}
 footer{background:#1b1038;color:#fff;padding:24px 0;text-align:center}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.post{grid-template-columns:1fr}.post>div:last-child{padding:0 12px 12px}}
+/* visual iMeuManualNerd */
+:root{--fundo:#f8f8f6;--caixa:#fff;--texto:#111827;--suave:#5b6472;--marca:#2563eb;--destaque:#60a5fa}
+@media(prefers-color-scheme:dark){:root{--fundo:#0b0f19;--caixa:#111827;--texto:#f3f4f6;--suave:#9ca3af}}
+body{font-family:system-ui,sans-serif}
+h1,h2{font-family:system-ui,sans-serif}h1{font-size:1.5rem}h2{font-size:1.4rem;border:0;padding:0}
+header,nav,footer{background:#111827}
+.post,aside section{border:1px solid #8884;border-radius:8px;overflow:hidden}
+.capa{background-image:linear-gradient(135deg,#2563eb,#111827)}
+.tag{font-family:ui-monospace,monospace;text-transform:uppercase;color:var(--marca);font-size:.75rem}
+.yt{background:var(--marca)}
 </style>
 </head>
 <body>
@@ -63,14 +73,9 @@ footer{background:#1b1038;color:#fff;padding:24px 0;text-align:center}
 <footer><div class="w" id="rodape"></div></footer>
 
 <script>const POSTS=[];function adicionar(c,l){l.forEach(i=>POSTS.push([c,...i]))}</script>
-<script src="dados/config.js"></script>
-<script src="dados/noticias.js"></script>
-<script src="dados/tutoriais.js"></script>
-<script src="dados/downloads.js"></script>
-<script src="dados/jogos.js"></script>
-<script src="dados/cursos.js"></script>
-<script src="dados/tv.js"></script>
+<script>for (const f of ["config","noticias","tutoriais","downloads","jogos","cursos","tv"]) document.write(`<script src="dados/${f}.js?v=${Date.now()}"><\/script>`);</script>
 <script>
+POSTS.sort((a, b) => String(b[5] || "").localeCompare(String(a[5] || "")));
 const ICONES = ["📰","🛠️","⬇️","🎮","🎓","📺"];
 const $ = id => document.getElementById(id);
 let atual = "Início";

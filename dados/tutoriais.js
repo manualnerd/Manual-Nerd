@@ -1,3 +1,3 @@
-// Tutoriais: [título, descrição, link, imagem]. Novos itens no topo.
+// Tutoriais: [título, descrição, link, imagem, data]
 adicionar("Tutoriais", [
 ]);
