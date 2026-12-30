@@ -153,6 +153,22 @@ body.escuro{--fundo:#0b0c0f!important;--caixa:#1c1d21!important;--texto:#f3f4f6!
 .console a,.console button{font:inherit;background:none;border:1px solid #555;border-radius:4px;color:#fff!important;padding:4px 10px;cursor:pointer;text-decoration:none!important}
 #pagina.jogando iframe{height:72vh;aspect-ratio:auto;margin-top:0;background:#000}
 </style>
+<style>
+#lista.estante.loja{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.loja .livro{container-type:inline-size}
+.loja .livro .info{gap:4px;padding:12px}.loja .livro h3{font-size:.95rem;font-weight:400;line-height:1.35;min-height:2.7em;margin-bottom:10px}
+.loja .cat{font:11px ui-monospace,monospace;text-transform:uppercase;color:var(--suave)}
+.loja s{font:12px ui-monospace,monospace;color:var(--suave);margin-top:4px}
+.loja .preco{font-size:1.2rem;line-height:1.2}
+.loja .off{font:700 11px ui-monospace,monospace;color:#16a34a}
+.loja .selo,.loja .desc{position:absolute;top:10px;z-index:1;color:#fff;font:700 11px ui-monospace,monospace;border-radius:4px;padding:4px 8px}
+.loja .selo{left:10px;background:#1f2937;text-transform:uppercase}.loja .selo.shopee{background:#ee4d2d;text-transform:none}
+.loja .desc{right:10px;background:#ea580c}
+.loja .livro .fav{top:calc(100cqw - 42px);right:10px;color:#6b7280}
+.loja .livro .baixar{font:13px ui-monospace,monospace;margin-top:auto}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1553524034517685"
+     crossorigin="anonymous"></script>
 </head>
 <body>
 <header><div class="w">
@@ -342,12 +358,14 @@ function mostrar(){
     if (loja) {
       const card = el("div", "", "livro"), capa = el("div", img ? "" : "🛒", "capa"), info = el("div", "", "info");
       if (img) capa.style.backgroundImage = `url("${img}")`;
-      info.append(el("h3", titulo), el("span", sub, "tag"), el("p", desc));
-      if (antigo) info.append(el("s", "R$ " + antigo));
+      const shopee = /shopee/i.test(formato || "");
+      card.append(el("span", shopee ? "Shopee" : formato || "Loja parceira", "selo" + (shopee ? " shopee" : "")));
+      info.append(el("h3", titulo), el("span", sub, "cat"), el("s", antigo ? "R$ " + antigo : "\u00a0"));
+      if (!antigo) info.lastChild.style.visibility = "hidden";
       info.append(el("span", tamanho ? "R$ " + tamanho : "Ver preço na loja", "preco"));
       const off = desconto(tamanho, antigo);
-      if (off > 0) info.append(el("span", off + "% OFF", "tag"));
-      const b = link(url); b.className = "baixar"; b.textContent = "Ver na " + (formato || "loja parceira") + " ↗";
+      if (off > 0) { info.append(el("span", off + "% OFF", "off")); card.append(el("span", "-" + off + "%", "desc")); }
+      const b = link(url); b.className = "baixar"; b.textContent = "Ver na " + (formato || "Loja parceira") + " ↗";
       if (specs) { const s = el("details"), pre = el("p", specs); pre.style.whiteSpace = "pre-line"; s.append(el("summary", "Especificações"), pre); info.append(s); }
       if (url !== "#") info.append(b);
       card.append(capa, info);
