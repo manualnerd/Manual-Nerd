@@ -189,7 +189,7 @@ body.escuro{--fundo:#0b0c0f!important;--caixa:#1c1d21!important;--texto:#f3f4f6!
 POSTS.sort((a, b) => String(b[5] || "").localeCompare(String(a[5] || "")));
 const ICONES = ["📰","🛠️","⬇️","🎮","🎓","📺"];
 const $ = id => document.getElementById(id);
-let atual = "Início";
+let atual = "Tutoriais";
 
 function el(tag, texto, classe){
   const e = document.createElement(tag);
@@ -201,6 +201,7 @@ function link(url, jogo){
   const a = el("a");
   a.href = url;
   if (url.startsWith("http")) { a.target = "_blank"; a.rel = "noopener"; }
+  if (jogo && url !== "#" && !/^https?:/i.test(url)) { a.href = "#j-" + encodeURIComponent(url); a.removeAttribute("target"); }
   if (jogo && url !== "#") a.onclick = e => { e.preventDefault(); jogar(jogo, url); };
   return a;
 }
@@ -330,9 +331,10 @@ function mostrar(){
   clearInterval(giro); $("inicio").replaceChildren();
   chips();
   const q = $("busca").value.toLowerCase();
-  const itens = POSTS.filter(p => (atual === "Início" ? p[0] !== "Loja" : p[0] === atual) && (p[1] + p[2]).toLowerCase().includes(q) && (!["Notícias Geek","Tutoriais","Jogos","Downloads","Loja","Cursos"].includes(atual) || tipo === "Todos" || p[6] === tipo));
-  $("titulo").textContent = atual === "Início" ? "Mais recentes" : atual;
-  const estante = atual === "Downloads", loja = atual === "Loja";
+  const itens = POSTS.filter(p => (q ? true : p[0] === atual) && (p[1] + p[2]).toLowerCase().includes(q) && (q || !["Notícias Geek","Tutoriais","Jogos","Downloads","Loja","Cursos"].includes(atual) || tipo === "Todos" || p[6] === tipo));
+  if (!q && atual === "Notícias Geek") itens.sort((a, b) => !!b[12] - !!a[12]);
+  $("titulo").textContent = q ? "Resultados da busca" : atual;
+  const estante = !q && atual === "Downloads", loja = !q && atual === "Loja";
   vitrine(loja);
   $("lista").className = loja ? "estante loja" : estante ? "estante" : "";
   document.querySelector("main").classList.toggle("larga", estante || loja);
@@ -384,7 +386,7 @@ document.title = NOME;
 $("nome").textContent = NOME;
 $("rodape").textContent = `© ${new Date().getFullYear()} ${NOME}`;
 $("canal").href = YOUTUBE;
-["Início", ...CATEGORIAS.filter(c => c !== "TV Grátis"), "Loja"].forEach(c => {
+["Tutoriais", ...CATEGORIAS.filter(c => c !== "TV Grátis" && c !== "Tutoriais"), "Loja"].forEach(c => {
   const b = el("button", c);
   b.onclick = () => { atual = c; tipo = "Todos"; mostrar(); };
   $("menu").append(b);
@@ -403,7 +405,7 @@ mostrar();
 <script>
 {
   const icones = ["🏠","📰","🛠️","⬇️","🎮","🎓","🛒"], botao = document.getElementById("recolher");
-  [...document.getElementById("menu").children].forEach((b, i) => { b.dataset.i = icones[i] || "•"; b.title = b.textContent; });
+  [...document.getElementById("menu").children].forEach((b, i) => { b.dataset.i = { "Notícias Geek": "📰", "Tutoriais": "🛠️", "Downloads": "⬇️", "Jogos": "🎮", "Cursos": "🎓", "Loja": "🛒" }[b.textContent] || "•"; b.title = b.textContent; });
   const aplicar = f => {
     document.body.classList.toggle("fechado", f);
     botao.textContent = f ? "›" : "‹";
@@ -465,12 +467,13 @@ function rota(){
   if (jogo) {
     const barra = el("div", "", "console"), quadro = el("iframe");
     quadro.title = p[1]; quadro.allow = "fullscreen; autoplay; gamepad"; quadro.allowFullscreen = true;
-    quadro.setAttribute("sandbox", "allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups");
+    const proprio = !/^https?:/i.test(p[3]);
+    quadro.setAttribute("sandbox", "allow-scripts allow-same-origin allow-pointer-lock allow-forms" + (proprio ? "" : " allow-popups"));
     quadro.src = p[3];
     const abre = link(p[3]); abre.textContent = "Abrir ↗"; abre.target = "_blank";
     const rec = el("button", "⟳ Reiniciar"), cheia = el("button", "⛶ Tela cheia");
     rec.onclick = () => quadro.src = p[3]; cheia.onclick = () => quadro.requestFullscreen?.();
-    barra.append(el("b", "Console · " + p[1]), abre, rec, cheia);
+    barra.append(el("b", "Console · " + p[1]), ...(proprio ? [] : [abre]), rec, cheia);
     art.append(el("span", p[6] || "Jogo", "tag"), el("h1", p[1]), barra, quadro);
     if (p[7]) art.append(el("p", "Controles: " + p[7]));
     if (p[2]) art.append(el("p", p[2]));
