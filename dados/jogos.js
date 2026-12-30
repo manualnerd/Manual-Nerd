@@ -1,5 +1,6 @@
 // Jogos: [título, descrição, link, imagem, data]
 adicionar("Jogos", [
+  ["Tekken 3","","https://www.minijogos.com.br/embed/tekken-3","https://criticalhits.com.br/wp-content/uploads/2025/01/tekken-3-01-696x392.jpg","2026-12-30T06:37:34.420Z","Luta",""],
   ["Five nights at Freddy's 4","","https://www.minijogos.com.br/embed/five-nights-at-freddys-4","https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/388090/capsule_616x353.jpg?t=1579635988","2026-12-30T06:04:59.264Z","Terror",""],
   ["NERD TV ( Grátis )","","jogos/1798610646922-96123b65ee4730f9cc5d2d3c32f962fb_NERD_TV41.html","https://base44.app/api/apps/6a7bb240bece799e1c26d7b4/files/mp/public/6a7bb240bece799e1c26d7b4/e541ccb604b0b115d3ab14e2a6ca8332_Gemini_Generated_Image_9adu7s9adu7s9adu.jpeg","2026-12-30T06:04:08.638Z","",""],
   ["Mario Kart Wii","","https://truffled.lol/iframe.html?g=KsQAaoFHAgACPoVBfkgSfMwCUUxW","https://www.nintendo.com/eu/media/images/10_share_images/games_15/wii_24/SI_Wii_MarioKartWii_image1600w.jpg","2026-12-30T05:56:43.325Z","Corrida",""],
