@@ -596,5 +596,90 @@ rota();
   mostrar();
 }
 </script>
+<style>
+#conta{margin-left:auto;display:flex;gap:8px;align-items:center}
+#conta button{font:600 .85rem system-ui,sans-serif;border:1px solid #f5c26b;background:#fff4e0;color:#92400e;border-radius:6px;padding:8px 14px;cursor:pointer}
+#conta #irperfil{border-color:#2563eb;background:#2563eb;color:#fff}
+.cadastro{background:var(--caixa);border:1px solid #8884;border-radius:8px;padding:24px;text-align:center;margin-bottom:20px}
+.cadastro img{width:64px;height:64px;border-radius:50%}.cadastro p{margin:10px 0}
+.cadastro button,.cadastro a{display:inline-block;font:600 1rem system-ui,sans-serif;background:#2563eb;color:#fff;border:0;border-radius:6px;padding:11px 20px;margin:4px;cursor:pointer}
+</style>
+<script>
+{
+  const clienteId = typeof GOOGLE_CLIENT_ID === "string" ? GOOGLE_CLIENT_ID.trim() : "";
+  const semana = 7 * 24 * 60 * 60 * 1000;
+  let membro = null, aviso = "";
+  try { const m = JSON.parse(localStorage.getItem("membro")); if (m && Date.now() - m.quando < semana) membro = m; } catch {}
+  const conta = el("div"); conta.id = "conta";
+  const selo = el("button"), irPerfil = el("button", "👤 Perfil");
+  selo.type = irPerfil.type = "button"; irPerfil.id = "irperfil";
+  const abrirPerfil = () => { sair(); atual = "Perfil"; tipo = "Todos"; mostrar(); scrollTo(0, 0); };
+  selo.onclick = irPerfil.onclick = abrirPerfil;
+  conta.append(selo, irPerfil); document.querySelector("header .w").append(conta);
+  [...$("menu").children].forEach(b => { if (b.textContent === "Perfil") b.hidden = true; });
+  if (clienteId) { const s = el("script"); s.src = "https://accounts.google.com/gsi/client"; document.head.append(s); }
+
+  async function confirmar(token){
+    const yt = async caminho => {
+      const r = await fetch("https://www.googleapis.com/youtube/v3/" + caminho, { headers: { Authorization: "Bearer " + token } });
+      if (!r.ok) throw new Error("O YouTube não respondeu (" + r.status + "). Tente novamente.");
+      return r.json();
+    };
+    const arroba = YOUTUBE.match(/@[\w.-]+/)?.[0];
+    const canal = YOUTUBE.match(/UC[\w-]{22}/)?.[0] || (arroba && (await yt("channels?part=id&forHandle=" + encodeURIComponent(arroba))).items?.[0]?.id);
+    if (!canal) throw new Error("O link do canal não está configurado corretamente.");
+    const inscrito = (await yt("subscriptions?part=id&mine=true&forChannelId=" + canal)).items?.length > 0;
+    if (!inscrito) {
+      membro = null; try { localStorage.removeItem("membro"); } catch {}
+      throw new Error("Não encontramos sua inscrição. Inscreva-se no canal e confirme de novo.");
+    }
+    const eu = (await yt("channels?part=snippet&mine=true")).items?.[0]?.snippet;
+    membro = { nome: eu?.title || "Membro", foto: eu?.thumbnails?.default?.url || "", quando: Date.now() };
+    try { localStorage.setItem("membro", JSON.stringify(membro)); } catch {}
+    aviso = "";
+  }
+  function entrar(){
+    if (!window.google?.accounts?.oauth2) { aviso = "O login do Google ainda está carregando. Tente de novo."; mostrar(); return; }
+    google.accounts.oauth2.initTokenClient({
+      client_id: clienteId, scope: "https://www.googleapis.com/auth/youtube.readonly",
+      callback: async r => {
+        try {
+          if (!r.access_token) throw new Error("Login não autorizado.");
+          await confirmar(r.access_token);
+        } catch (e) { aviso = e.message; }
+        mostrar();
+      }
+    }).requestAccessToken();
+  }
+  const antes = mostrar;
+  mostrar = function(){
+    antes();
+    selo.textContent = membro ? "👑 Membro ✓" : "👑 Seja membro";
+    if (atual !== "Perfil") return;
+    const caixa = el("div", "", "cadastro");
+    if (membro) {
+      if (membro.foto) { const i = el("img"); i.src = membro.foto; i.alt = ""; caixa.append(i); }
+      const s = el("button", "Sair"); s.onclick = () => { membro = null; try { localStorage.removeItem("membro"); } catch {} mostrar(); };
+      caixa.append(el("h2", membro.nome), el("p", "Inscrição no YouTube confirmada ✓"), s);
+    } else {
+      // com o cadastro ativo, o perfil é só para membros
+      if (clienteId) $("inicio").replaceChildren();
+      const inscrever = el("a", "1. Inscrever-se no canal");
+      inscrever.href = YOUTUBE + (YOUTUBE.includes("?") ? "&" : "?") + "sub_confirmation=1"; inscrever.target = "_blank"; inscrever.rel = "noopener";
+      const confere = el("button", "2. Confirmar com o Google"); confere.onclick = entrar;
+      caixa.append(el("h2", "Seja membro do site"), el("p", "Inscreva-se no canal e confirme com a sua conta Google."), inscrever, confere);
+      if (!clienteId) { confere.disabled = true; caixa.append(el("p", "O cadastro estará disponível em breve.")); }
+      if (aviso) caixa.append(el("p", aviso));
+    }
+    $("inicio").prepend(caixa);
+  };
+  $("busca").oninput = mostrar;
+  // favoritar exige ser membro quando o cadastro está ativo
+  document.querySelector("main").addEventListener("click", e => {
+    if (clienteId && !membro && e.target.closest(".fav")) { e.preventDefault(); e.stopPropagation(); abrirPerfil(); }
+  }, true);
+  mostrar();
+}
+</script>
 </body>
 </html>
