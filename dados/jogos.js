@@ -1,5 +1,6 @@
 // Jogos: [título, descrição, link, imagem, data]
 adicionar("Jogos", [
+  ["Hollow Knight Silksong","","https://gn-math.dev/s/EE0_FEFXflkgVgdiHT0MUT4GRx40BDFYHjgfOgwXKAtfQjcEN1ISORMnFlw4Fx0FJRs-GB0tEzpXDnxVHws4DmAZGDgXOA/?__gn_view=1","https://assets.nintendo.com/image/upload/ar_16:9,c_lpad,w_1240/b_white/f_auto/q_auto/store/software/switch2/70010000105851/8787627be7f26ae7984456ffd9af17bea845032cebbf59fe6eeb596dea6bb20e","2026-12-30T06:39:28.398Z","Metroidvania",""],
   ["Planta Vs Zombies","","https://gn-math.dev/s/EE0_FEFXflkgVgdiHT0MUT4GRx40BDFYHjgfOgwXKAtfQjcEN1ISORMnFlw4Fx0FJRs-GB0tEzpXAX9WHAUlGz4/?__gn_view=1","https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3590/capsule_616x353.jpg?t=1777394124","2026-12-30T06:38:43.981Z","Arcade",""],
   ["The Legend of Zelda: Ocarina of Time","","https://www.minijogos.com.br/embed/the-legend-of-zelda-ocarina-of-time","https://www.nintendo.com/eu/media/images/10_share_images/games_15/nintendo_7/SI_N64_LegendOfZeldaOcarinaOfTime_image1600w.jpg","2026-12-30T06:37:58.184Z","Aventura",""],
   ["Tekken 3","","https://www.minijogos.com.br/embed/tekken-3","https://criticalhits.com.br/wp-content/uploads/2025/01/tekken-3-01-696x392.jpg","2026-12-30T06:37:34.420Z","Luta",""],
