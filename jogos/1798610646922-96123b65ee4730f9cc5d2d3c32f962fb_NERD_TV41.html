@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>NERD TV</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0d1117;--s1:#161b24;--s2:#202735;--tx:#eef1f6;--mut:#8b94a7;--ac:#2dd4bf;--acx:#062925;--bd:#262e3d;--bad:#ff6b6b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root{--bg:#f3f5f9;--s1:#fff;--s2:#e8ecf3;--tx:#141922;--mut:#5d667a;--ac:#0d9488;--acx:#fff;--bd:#d9dfea;--bad:#d9363e;color-scheme:light}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+svg{width:18px;height:18px;fill:currentColor;flex-shrink:0}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px;height:56px;background:var(--s1);border-bottom:1px solid var(--bd);flex-shrink:0}
+h1{font-size:19px;margin:0;font-weight:800;letter-spacing:.3px}
+h1 b{color:var(--ac)}
+.tabs{display:flex;gap:6px}
+.tab{display:flex;align-items:center;gap:7px;background:transparent;color:var(--mut);border:1px solid var(--bd);border-radius:20px;padding:8px 14px;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer}
+.tab.on{background:color-mix(in srgb,var(--ac) 20%,transparent);border-color:transparent;color:var(--ac);font-weight:600}
+.tab.ico{padding:8px 10px}
+.tab[hidden]{display:none}
+.sidebar.ser>.controls,.sidebar.ser>.cnt,.sidebar.ser>#grid{display:none}
+.eps{display:none;flex-direction:column;gap:8px;flex:1;min-height:0}
+.sidebar.ser>.eps{display:flex}
+.eph{display:flex;align-items:center;gap:10px}
+.eph .nm{font-size:15px}
+.eps .list{flex:1}
+input[type=file]{border-radius:14px;padding:8px 12px}
+footer{flex-shrink:0;height:36px;display:flex;align-items:center;justify-content:center;border-top:1px solid var(--bd);background:var(--s1)}
+.flink{background:none;border:0;color:var(--mut);font-size:12px;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:14px}
+.flink:hover{color:var(--tx);background:var(--s2)}
+.gate{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.gate.hide{display:none}
+.gbox{background:var(--s1);border:1px solid var(--bd);border-radius:18px;padding:20px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
+.gbox h3{margin:0;font-size:16px}
+.gbox p{margin:0;font-size:12px;color:var(--mut)}
+#gErr{color:var(--bad);min-height:16px}
+
+.app{--h:calc(100dvh - 124px);display:flex;flex:1;overflow:hidden;min-height:0}
+.stage{--pad:16px;position:relative;flex:1;display:flex;flex-direction:column;padding:var(--pad);overflow-y:auto;min-width:0}
+.sidebar{width:380px;flex:0 0 380px;align-self:flex-start;height:var(--h);margin:16px 16px 16px 0;border:1px solid var(--bd);border-radius:16px;background:var(--s1);display:flex;flex-direction:column;padding:12px;overflow:hidden;transition:width .25s ease,flex-basis .25s ease,margin .25s ease,padding .25s ease,opacity .2s ease,border-width .25s ease}
+.app.nolist .sidebar{width:0;flex-basis:0;margin-left:0;margin-right:0;padding-left:0;padding-right:0;border-width:0;opacity:0;visibility:hidden;pointer-events:none}
+
+
+.channel-preview{position:absolute;right:30px;top:30px;z-index:4;display:flex;align-items:center;gap:12px;max-width:min(430px,calc(100% - 60px));padding:12px 15px;border:1px solid rgba(255,255,255,.18);border-radius:13px;background:rgba(12,14,18,.84);color:#fff;box-shadow:0 10px 35px rgba(0,0,0,.4);backdrop-filter:blur(12px);opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.channel-preview.show{opacity:1;transform:translateY(0)}
+.channel-preview-logo{width:48px;height:48px;flex:0 0 48px;border-radius:9px;background:#282b30;display:grid;place-items:center;overflow:hidden;font-size:20px;font-weight:800;color:#fff}
+.channel-preview-logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.channel-preview-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.channel-preview-label{font-size:9px;letter-spacing:1.2px;font-weight:800;color:var(--ac)}
+.channel-preview-copy strong{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.channel-preview-copy small{font-size:11px;color:#b7bdc7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.channel-preview-hint{margin-left:8px;white-space:nowrap;font-size:9px;font-weight:800;color:#c4c9d1;border:1px solid #555;border-radius:6px;padding:5px 7px}
+
+.player{background:#000;border-radius:16px;overflow:hidden;margin-bottom:0;width:100%;height:var(--h);flex-shrink:0;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+video{width:100%;height:100%;display:block;background:#000;object-fit:contain}
+/* Esconde barra de tempo/contagem no modo ao vivo (canais) */
+.player.live video::-webkit-media-controls-timeline,
+.player.live video::-webkit-media-controls-current-time-display,
+.player.live video::-webkit-media-controls-time-remaining-display,
+.player.live video::-webkit-media-controls-timeline-container{display:none!important}
+.live-badge{position:absolute;right:calc(var(--pad) + 14px);bottom:calc(var(--pad) + 18px);z-index:5;display:none;align-items:center;gap:8px;padding:8px 14px;border-radius:20px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:800;letter-spacing:.6px;border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);cursor:default;user-select:none}
+.live-badge.show{display:flex}
+.live-badge .dot{width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 0 rgba(239,68,68,.6);animation:livepulse 1.4s infinite}
+@keyframes livepulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}70%{box-shadow:0 0 0 8px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.live-badge.behind{cursor:pointer;background:rgba(45,212,191,.18);border-color:var(--ac);color:var(--ac)}
+.live-badge.behind:hover{background:rgba(45,212,191,.28)}
+#now,#msg{position:absolute;left:calc(var(--pad) + 14px);top:calc(var(--pad) + 14px);max-width:calc(100% - 2 * var(--pad) - 28px);margin:0;padding:6px 14px;border-radius:20px;background:rgba(0,0,0,.6);color:#fff;font-size:14px;font-weight:600;z-index:2;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#now:empty,#msg:empty{display:none}
+#msg{top:calc(var(--pad) + 58px);color:#ffb4b4;font-weight:500;font-size:13px;white-space:normal}
+
+.controls{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;flex-shrink:0}
+.row{display:flex;gap:8px}
+input,select,.btn{background:var(--s2);color:var(--tx);border:1px solid transparent;border-radius:22px;padding:10px 14px;font-size:14px;font-family:inherit;outline:none}
+input:focus,select:focus{border-color:var(--ac)}
+.btn{cursor:pointer;white-space:nowrap;font-weight:500}
+.grow{flex:1;min-width:0}
+.cnt{color:var(--mut);font-size:12px;margin:0 4px 8px;flex-shrink:0}
+
+.list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+.card{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--bd);border-radius:14px;cursor:pointer;text-align:left;color:var(--tx);padding:8px 10px;width:100%;flex-shrink:0;transition:background .15s,border-color .15s}
+.card:hover{border-color:var(--ac)}
+.card.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--bg));box-shadow:inset 3px 0 0 var(--ac)}
+.img{width:56px;height:40px;flex-shrink:0;background:var(--s2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:var(--mut);overflow:hidden;padding:4px}
+.img img{width:100%;height:100%;object-fit:contain}
+.info{flex:1;min-width:0}
+.nm{font-size:14px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp-tag{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+
+#addonsView{display:none;flex:1;overflow-y:auto;padding:16px}
+.box{max-width:640px;margin:0 auto}
+.box h2{font-size:17px;margin:0 0 4px}
+.box p.h{color:var(--mut);font-size:12px;margin:0 0 12px;line-height:1.4}
+.add-form{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--acx);font-weight:600}
+.ad{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px}
+.ad .info{flex:1;min-width:0}
+.ad .u{font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad .st{font-size:11px;margin-top:3px;color:var(--ac)}
+.ad .st.bad{color:var(--bad)}
+.ad.off{opacity:.55}
+@media (max-width:820px){
+  body{height:auto;overflow:auto}
+  .app{flex-direction:column;overflow:visible}
+  .app{--h:clamp(240px,42dvh,400px)}
+  .stage{overflow:visible;--pad:12px}
+  .sidebar{width:auto;flex:0 0 auto;margin:0 12px 12px;align-self:stretch;transition:max-height .25s ease,opacity .2s ease,margin .25s ease,padding .25s ease}
+  .app.nolist .sidebar{width:auto;flex:0 0 0;height:0;max-height:0;margin:0 12px;padding-top:0;padding-bottom:0;border-width:0;opacity:0}
+  .channel-preview{right:20px;top:20px;max-width:calc(100% - 40px)}
+  .tab span{display:none}
+  header{position:sticky;top:0;z-index:10}
+}
+
+/* ---- aba Filmes: catálogo estilo streaming ---- */
+#mvView{display:none;flex:1;overflow-y:auto;min-height:0;padding-bottom:20px}
+.mvbar{display:flex;gap:8px;padding:14px 20px 0}
+.mvbar .grow{max-width:420px}
+.mvmsg{margin:0;padding:8px 20px 0;font-size:13px;color:var(--mut)}
+.mvmsg:empty{display:none}
+.mvcnt{padding:14px 20px 0;font-size:12px;color:var(--mut)}
+.hero{position:relative;margin:14px 20px 4px;border-radius:16px;overflow:hidden;min-height:260px;display:flex;align-items:flex-end;background:var(--s1);color:#fff}
+.hero .hbg{position:absolute;inset:-24px;background-size:cover;background-position:center 25%;filter:blur(22px) brightness(.6);transform:scale(1.1)}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.8),rgba(0,0,0,.1) 75%),linear-gradient(0deg,rgba(0,0,0,.55),transparent 55%)}
+.hc{position:relative;z-index:1;display:flex;gap:20px;align-items:flex-end;padding:24px;width:100%}
+.hp{width:130px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;flex-shrink:0;box-shadow:0 8px 28px rgba(0,0,0,.5);background:var(--s2)}
+.ht{flex:1;min-width:0}
+.ht h2{font-size:clamp(22px,4vw,38px);font-weight:800;margin:0 0 6px;line-height:1.1}
+.ht .hg{font-size:13px;opacity:.85;margin-bottom:14px}
+.mrow{position:relative;padding:0 20px;margin:18px 0 0}
+.mrh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:2px}
+.mrh h3{font-size:17px;font-weight:700;margin:0}
+.mlink{background:none;border:0;color:var(--mut);font-size:12px;font-family:inherit;cursor:pointer;padding:4px 0}
+.mlink:hover{color:var(--ac)}
+.mscr{display:flex;gap:10px;overflow-x:auto;padding:10px 2px 12px;scrollbar-width:none;scroll-snap-type:x proximity}
+.mscr::-webkit-scrollbar{display:none}
+.mc{flex:0 0 auto;width:150px;position:relative;border:0;background:none;padding:0;cursor:pointer;color:var(--tx);text-align:left;scroll-snap-align:start;font-family:inherit}
+.mp{position:relative;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--s2);display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-size:13px;font-weight:600;color:var(--mut);transition:transform .15s,box-shadow .15s}
+.mp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mc:hover .mp,.mc:focus-visible .mp{transform:scale(1.06);box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:2}
+.mn{position:absolute;left:0;right:0;bottom:0;padding:26px 8px 8px;font-size:12px;font-weight:600;line-height:1.25;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.88));opacity:0;transition:opacity .15s;z-index:3;pointer-events:none}
+.mc:hover .mn,.mc:focus-visible .mn{opacity:1}
+@media (hover:none){.mn{opacity:1}}
+.mb{position:absolute;top:6px;left:6px;z-index:3;background:var(--ac);color:var(--acx);font-size:10px;font-weight:700;border-radius:6px;padding:2px 6px}
+.rb{position:absolute;top:44px;bottom:20px;width:40px;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:28px;cursor:pointer;opacity:0;transition:opacity .15s;z-index:4}
+.rb.l{left:20px;border-radius:8px 0 0 8px}.rb.r{right:20px;border-radius:0 8px 8px 0}
+.mrow:hover .rb{opacity:1}
+@media (hover:none){.rb{display:none}}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px 12px;padding:14px 20px}
+.mgrid .mc{width:auto}
+#mvBack{position:absolute;right:calc(var(--pad) + 14px);top:calc(var(--pad) + 14px);z-index:3;display:none;background:rgba(0,0,0,.6);color:#fff;font-weight:600;font-size:13px;padding:7px 14px}
+.app.mvmode #mvBack{display:block}
+.app.mvmode #now{max-width:calc(100% - 2 * var(--pad) - 170px)}
+.app.mvmode .sidebar{display:none}
+.app.mvmode.mvser .sidebar{display:flex}
+@media (max-width:820px){.hp{width:90px}.hc{padding:16px;gap:14px}.mc{width:120px}.mvbar,.mrow,.hero,.mgrid{margin-left:0;margin-right:0}.mvbar,.mrow,.mgrid,.mvcnt,.mvmsg{padding-left:12px;padding-right:12px}.hero{margin:12px}.rb.l{left:12px}.rb.r{right:12px}}
+
+
+/* ---- pré-visualização cinematográfica de séries ---- */
+#seriesView{display:none;flex:1;min-height:0;overflow-y:auto;background:#171717;color:#f5f5f5;padding-bottom:34px}
+.series-hero{position:relative;min-height:390px;display:flex;align-items:flex-end;overflow:hidden;background:#101010}
+.series-backdrop{position:absolute;inset:0;background-size:cover;background-position:center 30%;transform:scale(1.015);filter:saturate(.88)}
+.series-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.72) 36%,rgba(0,0,0,.18) 78%),linear-gradient(0deg,#171717 0%,rgba(23,23,23,.08) 58%,rgba(0,0,0,.12) 100%)}
+.series-back{position:absolute;top:22px;left:28px;z-index:3;border:1px solid rgba(255,255,255,.25);border-radius:22px;padding:9px 15px;background:rgba(0,0,0,.48);color:#fff;font:600 13px system-ui;cursor:pointer;backdrop-filter:blur(8px)}
+.series-back:hover{background:rgba(255,255,255,.18)}
+.series-hero-content{position:relative;z-index:2;display:flex;align-items:flex-end;gap:26px;width:100%;padding:72px 34px 42px}
+.series-poster-wrap{width:150px;flex:0 0 150px}
+.series-poster{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,.55);background:#292929}
+.series-poster[src=""]{display:none}
+.series-meta{max-width:700px;min-width:0}
+.series-kicker{font-size:11px;letter-spacing:2px;font-weight:800;color:#b7b7b7;margin-bottom:8px}
+.series-meta h1{font-size:clamp(30px,4.2vw,54px);line-height:1.02;font-weight:850;letter-spacing:-1.2px;margin:0 0 12px}
+.series-facts{display:flex;flex-wrap:wrap;gap:8px 12px;color:#ddd;font-size:13px;font-weight:600;margin-bottom:13px}
+.series-facts span{display:inline-flex;align-items:center;gap:5px}
+.series-description{font-size:15px;line-height:1.55;color:#d0d0d0;max-width:650px;margin:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.series-content{padding:22px 34px 0}
+.season-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+.season-heading h2{font-size:21px;margin:0 0 4px;font-weight:750}
+.season-heading p{font-size:12px;color:#a5a5a5;margin:0}
+.season-select{min-width:160px;border:1px solid #454545;border-radius:9px;background:#292929;color:#fff;padding:10px 34px 10px 13px;font-weight:600}
+.episode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.episode-card{display:flex;flex-direction:column;overflow:hidden;text-align:left;border:1px solid #3a3a3a;border-radius:13px;background:#242424;color:#fff;padding:0;cursor:pointer;min-width:0;transition:transform .18s,border-color .18s,box-shadow .18s}
+.episode-card:hover{transform:translateY(-3px);border-color:#777;box-shadow:0 12px 25px rgba(0,0,0,.3)}
+.episode-card.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.episode-thumb{position:relative;width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#393939,#171717);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:24px;font-weight:800}
+.episode-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .25s}
+.episode-card:hover .episode-thumb img{transform:scale(1.045)}
+.episode-thumb:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.65));pointer-events:none}
+.episode-number{position:absolute;left:12px;bottom:9px;z-index:1;font-size:10px;font-weight:800;letter-spacing:.4px;text-shadow:0 1px 4px #000}
+.episode-play{position:absolute;right:12px;bottom:10px;z-index:2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.7);font-size:14px;opacity:0;transition:opacity .18s}
+.episode-card:hover .episode-play{opacity:1}
+.episode-info{padding:11px 13px 14px}
+.episode-title{font-size:15px;font-weight:750;line-height:1.3;margin-bottom:5px}
+.episode-description{font-size:12px;line-height:1.45;color:#bcbcbc;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:52px}
+.episode-status{font-size:10px;color:#a9a9a9;margin-top:9px;font-weight:700;text-transform:uppercase;letter-spacing:.35px}
+#mvBack{z-index:5}
+@media(max-width:820px){
+  .series-hero{min-height:360px}
+  .series-hero-content{padding:76px 18px 28px;gap:14px}
+  .series-poster-wrap{width:92px;flex-basis:92px}
+  .series-meta h1{font-size:29px}
+  .series-description{font-size:13px;-webkit-line-clamp:3}
+  .series-content{padding:20px 16px 0}
+  .season-heading{align-items:flex-start;flex-direction:column}
+  .season-select{width:100%}
+  .episode-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .episode-info{padding:9px}
+  .episode-title{font-size:13px}
+  .episode-description{font-size:11px;min-height:48px}
+  .series-back{left:16px;top:15px}
+}
+@media(max-width:430px){.episode-grid{grid-template-columns:1fr}.series-hero-content{align-items:flex-end}.series-poster-wrap{width:78px;flex-basis:78px}}
+
+/* ---- polimento visual (Canais) ---- */
+svg.s{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab{transition:background .15s,color .15s,border-color .15s}
+.tab:hover:not(.on){color:var(--tx);border-color:var(--mut)}
+.tab.on{box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 35%,transparent) inset}
+.sidebar{border-radius:26px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.player{border-radius:26px;box-shadow:0 10px 32px rgba(0,0,0,.4)}
+.btn{transition:background .15s,transform .1s,border-color .15s}
+.btn:not(.pri):hover{background:color-mix(in srgb,var(--ac) 16%,var(--s2))}
+.btn:active{transform:scale(.97)}
+.btn.ic{display:flex;align-items:center;gap:7px;padding-left:14px}
+.btn.ic svg{width:16px;height:16px}
+input,select{transition:border-color .15s,box-shadow .15s,background .15s}
+input:focus,select:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+.sbox,.sel{position:relative;min-width:0}
+.sbox{flex:1}
+.sbox>svg,.sel>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--mut);pointer-events:none;transition:color .15s}
+.sbox:focus-within>svg,.sel:focus-within>svg{color:var(--ac)}
+.sbox input{width:100%;padding-left:40px;border-radius:24px;background:var(--s2)}
+.sel select{width:100%;appearance:none;-webkit-appearance:none;cursor:pointer;padding:11px 40px 11px 40px;border-radius:24px;font-weight:500;text-overflow:ellipsis;background:var(--s2)}
+.sel:after{content:"";position:absolute;right:18px;top:50%;width:7px;height:7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-70%) rotate(45deg);pointer-events:none;transition:border-color .15s}
+.sel:focus-within:after{border-color:var(--ac)}
+select option{background:var(--s1);color:var(--tx)}
+.cnt{font-weight:500;letter-spacing:.2px}
+.list{scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+.card{border-radius:20px;padding:9px 12px;transition:background .15s,border-color .15s,transform .12s,box-shadow .15s}
+.card:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.card.on{box-shadow:0 0 0 1px var(--ac) inset}
+.img{border-radius:14px}
+.grp-tag{display:inline-flex;max-width:100%;align-items:center;gap:5px;padding:2px 9px;border-radius:10px;background:var(--s2);font-size:11px}
+.eph .btn{display:flex;align-items:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>📺 NERD <b>TV</b></h1>
+  <div class="tabs">
+    <button id="tabCh" class="tab on"><svg class="s" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="4"/><path d="M8 21h8M12 17v4"/></svg><span>Canais</span></button>
+    <button id="tabMv" class="tab"><svg class="s" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M3 12h18M6.5 4l3 4M13 4l3 4"/></svg><span>Filmes</span></button>
+    <button id="tabAn" class="tab"><svg class="s" viewBox="0 0 24 24"><path d="M12 3.5l2.4 5.2 5.6.7-4.1 3.9 1.1 5.6L12 16.1 7 18.9l1.1-5.6L4 9.4l5.6-.7z"/></svg><span>Anime</span></button>
+    <button id="tabAd" class="tab" hidden><svg viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7 1.49 0 2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg><span>Addons</span></button>
+    <button id="bSide" class="tab ico" title="Mostrar ou ocultar a lista de canais" aria-label="Mostrar ou ocultar a lista de canais"><svg class="s" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/></svg></button>
+  </div>
+</header>
+
+<section id="addonsView">
+  <div class="box">
+    <h2>Adicionar addon</h2>
+    <p class="h">Cole o link do manifest (ex.: https://site.com/manifest.json), um link stremio:// ou uma lista M3U/JSON.</p>
+    <div class="add-form">
+      <input id="aUrl" type="url" placeholder="URL do addon (manifest.json)">
+      <div class="row">
+        <input id="aName" class="grow" placeholder="Nome (opcional)">
+        <button id="aAdd" class="btn pri">Adicionar</button>
+      </div>
+      <p id="aMsg" class="h" style="margin:0;color:var(--ac)"></p>
+    </div>
+    <h2>Addons instalados</h2>
+    <div id="aList"></div>
+    <h2 style="margin-top:28px">Catálogo de filmes e séries</h2>
+    <p class="h">Envie um arquivo (M3U, JSON ou TXT) ou cole o link de um catálogo. Séries são agrupadas automaticamente quando o nome tem o formato "Nome S01E02", "Nome 1x02" ou quando o JSON traz os campos season/episode. Arquivo enviado fica salvo só neste navegador; para todos verem, hospede o arquivo e use o link (ou preencha DEFAULT_CATALOGS no código).</p>
+    <div class="add-form">
+      <input id="cFile" type="file" accept=".m3u,.m3u8,.json,.txt">
+      <div class="row"><input id="cUrl" class="grow" type="url" placeholder="ou link do catálogo (https://…/filmes.m3u)"><button id="cAdd" class="btn pri">Adicionar</button></div>
+      <p id="cMsg" class="h" style="margin:0;color:var(--bad)"></p>
+    </div>
+    <div id="cList"></div>
+  </div>
+</section>
+
+<section id="mvView">
+  <div class="mvbar">
+    <input id="mq" class="grow" type="search" placeholder="Buscar filme ou série…">
+    <select id="mg"><option value="">🏠 Todas as categorias</option></select>
+  </div>
+  <p id="mvMsg" class="mvmsg"></p>
+  <div id="mvRows"></div>
+</section>
+
+<section id="seriesView">
+  <div class="series-hero" id="seriesHero">
+    <div class="series-backdrop" id="seriesBackdrop"></div>
+    <div class="series-shade"></div>
+    <button id="seriesBack" class="series-back">← Catálogo</button>
+    <div class="series-hero-content">
+      <div class="series-poster-wrap"><img id="seriesPoster" alt="" class="series-poster"></div>
+      <div class="series-meta">
+        <div class="series-kicker">SÉRIE</div>
+        <h1 id="seriesTitle"></h1>
+        <div id="seriesFacts" class="series-facts"></div>
+        <p id="seriesDescription" class="series-description"></p>
+      </div>
+    </div>
+  </div>
+  <div class="series-content">
+    <div class="season-heading">
+      <div>
+        <h2 id="seasonHeading">Episódios</h2>
+        <p id="seasonSubheading">Escolha um episódio para assistir</p>
+      </div>
+      <select id="epSeason" class="season-select" aria-label="Selecionar temporada"></select>
+    </div>
+    <div id="epList" class="episode-grid"></div>
+  </div>
+</section>
+
+<div class="app" id="appView">
+  <main class="stage">
+    <div class="player" id="playerBox"><video id="v" controls playsinline autoplay></video></div>
+    <button type="button" id="liveBadge" class="live-badge" title="Voltar ao vivo"><span class="dot"></span><span id="liveBadgeText">AO VIVO</span></button>
+    <div id="channelPreview" class="channel-preview" aria-live="polite">
+      <div class="channel-preview-logo" id="channelPreviewLogo"></div>
+      <div class="channel-preview-copy">
+        <span class="channel-preview-label">CANAL SELECIONADO</span>
+        <strong id="channelPreviewName"></strong>
+        <small id="channelPreviewGroup"></small>
+      </div>
+      <span class="channel-preview-hint">↑ ↓ ZAP</span>
+    </div>
+    <p id="now">Escolha um canal na lista ao lado para assistir.</p>
+    <p id="msg"></p>
+    <button id="mvBack" class="btn">← Catálogo</button>
+  </main>
+
+  <aside class="sidebar" id="side">
+    <div class="controls">
+      <div class="row">
+        <div class="sbox"><svg class="s" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar canal…"></div>
+        <button id="reload" class="btn ic"><svg class="s" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Recarregar</button>
+      </div>
+      <div class="sel"><svg class="s" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><select id="grp"><option value="">Todas as categorias</option></select></div>
+    </div>
+    <div id="cnt" class="cnt"></div>
+    <div id="grid" class="list"></div>
+  </aside>
+</div>
+
+<footer><button id="fAd" class="flink">🔒 <span id="fAdT">Acesso restrito</span></button></footer>
+<div id="gate" class="gate hide">
+  <div class="gbox">
+    <h3>Área restrita</h3>
+    <p>Digite a senha para gerenciar os addons.</p>
+    <input id="gPw" type="password" placeholder="Senha" autocomplete="current-password">
+    <p id="gErr"></p>
+    <div class="row"><button id="gCancel" class="btn grow">Cancelar</button><button id="gOk" class="btn pri grow">Entrar</button></div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/dashjs/4.7.4/dash.all.min.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mpegts.js/1.7.3/mpegts.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var CAT=[[/recomend/,"⭐"],[/esporte|futebol|ppv|futsal|jogos|campeonato|sport/,"⚽"],[/filme|cinema|movie/,"🎬"],[/serie/,"📺"],[/infanti|kids|desenho|crian/,"🧸"],[/anime|crunchy/,"🎌"],[/document|natureza|histor/,"🌍"],[/notic|news|jornal/,"📰"],[/music|radio|show/,"🎵"],[/aberta|abertos|nacional/,"📡"],[/novela/,"💞"],[/religio|gospel|igreja/,"🙏"],[/internac|legend|estrangeir/,"🌐"],[/24 ?h/,"⏱️"],[/variedade|entreten|estilo|lifestyle|culin|cozinha/,"✨"],[/adulto|xxx/,"🔞"],[/game|geek|nerd/,"🎮"],[/4k|hd|uhd/,"🖥️"]];
+function catIcon(g){
+  var n=(g||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  for(var i=0;i<CAT.length;i++)if(CAT[i][0].test(n))return CAT[i][1];
+  return "📁";
+}
+var defaultAddon = {
+  id: "tvvio-default",
+  name: "TVVio",
+  url: "https://tvvio.megaembed-frost.workers.dev/manifest.json"
+};
+
+var addons=null;
+try{addons=JSON.parse(localStorage.getItem("saimo_addons")||"null")}catch(e){}
+if(!Array.isArray(addons))addons=[defaultAddon];
+function saveAddons(){try{localStorage.setItem("saimo_addons",JSON.stringify(addons.map(function(a){return{id:a.id,name:a.name,url:a.url,on:a.on}})))}catch(e){}}
+var DEFAULT_CATALOGS=["https://fenixflix.fenixhub.online/manifest.json","https://addon.notorrent2.workers.dev/manifest.json"]; /* ex.: ["filmes.json"] para todos os visitantes verem */
+var items=[], movies=[], animes=[], addonMov=[], hls=null, dash=null, mp=null, cur=null, v=$("v"), mode="tv";
+var catalogs=[];try{catalogs=JSON.parse(localStorage.getItem("nerdtv-catalogs")||"[]")}catch(e){}
+if(!Array.isArray(catalogs))catalogs=[];
+function saveCatalogs(){try{localStorage.setItem("nerdtv-catalogs",JSON.stringify(catalogs.map(function(c){return{id:c.id,name:c.name,url:c.url,file:c.file,on:c.on}})))}catch(e){}}
+function cl(){return mode==="mv"?movies:mode==="an"?animes:items}
+function isCat(){return mode==="mv"||mode==="an"}
+function msg(t){$("msg").textContent=t||"";$("mvMsg").textContent=t||""}
+
+function parseText(text){
+  var out=[];
+  try{
+    var j=JSON.parse(text);
+    var arr=Array.isArray(j)?j:(j.channels||j.movies||j.items||j.metas||j.streams||j.data||j.canais||j.filmes||Object.values(j).find(Array.isArray)||[]);
+    arr.forEach(function(o){
+      var u=o.url||o.stream||o.src||o.link||o.stream_url||o.file;
+      if(!u)return;
+      out.push({name:o.name||o.title||o.nome||o.titulo||"Sem nome",url:u,logo:o.logo||o.poster||o.icon||o.image||o.thumbnail||o.capa||"",group:o.group||o.category||o.categoria||o.genre||"",season:o.season||o.temporada,episode:o.episode||o.episodio||o.ep,show:o.serie||o.series||o.show});
+    });
+    return out;
+  }catch(e){}
+  var meta=null;
+  text.split(/\r?\n/).forEach(function(l){
+    l=l.trim();if(!l)return;
+    if(l.indexOf("#EXTINF")===0){
+      meta={name:l.substring(l.lastIndexOf(",")+1).trim()||(l.match(/tvg-name="([^"]*)"/)||[])[1]||"Sem nome",
+        logo:(l.match(/tvg-logo="([^"]*)"/)||[])[1]||"",group:(l.match(/group-title="([^"]*)"/)||[])[1]||""};
+    }else if(l[0]!=="#"&&/^https?:/i.test(l)){
+      out.push({name:meta?meta.name:l,url:l,logo:meta?meta.logo:"",group:meta?meta.group:""});meta=null;
+    }
+  });
+  return out;
+}
+
+var PROXIES=["https://corsproxy.io/?url=","https://api.allorigins.win/raw?url=","https://api.codetabs.com/v1/proxy?quest="];
+function tfetch(u,ms){
+  var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},ms||10000);
+  return fetch(u,c?{signal:c.signal}:undefined).then(function(r){clearTimeout(t);return r},function(e){clearTimeout(t);throw e});
+}
+function sfetch(u){
+  return tfetch(u,10000).catch(function(){
+    var i=0,enc=encodeURIComponent(u);
+    function nx(){
+      if(i>=PROXIES.length)return Promise.reject(new Error("sem conexão com o addon (bloqueio CORS, link fora do ar ou bloqueador de anúncios/DNS)"));
+      return tfetch(PROXIES[i++]+enc,8000).then(function(r){return r.ok?r:nx()},nx);
+    }
+    return nx();
+  });
+}
+function pool(fns,n){
+  var res=new Array(fns.length),i=0;
+  function w(){if(i>=fns.length)return Promise.resolve();var k=i++;return fns[k]().then(function(r){res[k]=r}).then(w)}
+  var ws=[];for(var j=0;j<Math.min(n,fns.length);j++)ws.push(w());
+  return Promise.all(ws).then(function(){return res});
+}
+var manifests=[],CINEMETA={base:"https://v3-cinemeta.strem.io",qs:""};
+function supports(m,res,type,id){
+  var ok=false;
+  (m.resources||[]).forEach(function(r){
+    var str=typeof r==="string";
+    if((str?r:r.name)!==res)return;
+    var types=str?m.types:(r.types||m.types),pf=str?m.idPrefixes:(r.idPrefixes||m.idPrefixes);
+    if(types&&types.length&&types.indexOf(type)<0)return;
+    if(pf&&pf.length&&!pf.some(function(x){return String(id).indexOf(x)===0}))return;
+    ok=true;
+  });
+  return ok;
+}
+function providers(res,type,id,own){
+  var out=[],seen={};
+  function add(q){var k=q.base+(q.qs||"");if(seen[k])return;seen[k]=1;out.push(q)}
+  var om=manifests.filter(function(m){return m.base===own.base})[0];
+  if((!om&&own.base!==CINEMETA.base)||(om&&supports(om,res,type,id))||(own.base===CINEMETA.base&&res==="meta"))add({base:own.base,qs:own.qs});
+  manifests.forEach(function(m){if(supports(m,res,type,id))add({base:m.base,qs:m.qs})});
+  if(res==="meta"&&/^(movie|series)$/.test(type)&&/^tt\d+/.test(String(id)))add(CINEMETA);
+  return out;
+}
+function firstOk(provs,res,type,id,good){
+  var k=0,first=null;
+  function go(){
+    if(k>=provs.length)return Promise.reject(first||new Error("nenhum addon instalado fornece "+(res==="stream"?"vídeo":"informações")+" para este item"));
+    return addonGet(provs[k++],res,type,id).then(function(d){
+      if(good(d))return d;
+      throw new Error(res==="stream"?"nenhum link direto de vídeo (apenas torrent ou link externo)":"sem dados");
+    }).catch(function(e){first=first||e;return go()});
+  }
+  return go();
+}
+function getMeta(a,good){return firstOk(providers("meta",a.type,a.id,a),"meta",a.type,a.id,good)}
+function pfetch(u){
+  var i=0,enc=encodeURIComponent(u);
+  function nx(){
+    if(i>=PROXIES.length)return Promise.reject(new Error("proxy"));
+    return tfetch(PROXIES[i++]+enc,8000).then(function(r){return r.ok?r:nx()},nx);
+  }
+  return nx();
+}
+function snip(t){
+  var m=t.match(/<title[^>]*>([^<]*)/i),x=(m?m[1]:t.replace(/<[^>]*>/g," ")).replace(/\s+/g," ").trim();
+  return x.slice(0,70);
+}
+function fetchJSON(u){
+  function bad(t){var sn=snip(t);return new Error("o servidor devolveu uma página em vez de dados"+(sn?" (página: "+sn+")":"")+" em "+shortUrl(u))}
+  return sfetch(u).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(function(t){
+    try{return JSON.parse(t)}catch(e){
+      return pfetch(u).then(function(r){return r.text()}).then(function(t2){
+        try{return JSON.parse(t2)}catch(e2){throw bad(t)}
+      },function(){throw bad(t)});
+    }
+  });
+}
+function addonGet(a,res,type,id){
+  var enc=encodeURIComponent(id),raw=String(id).replace(/[\/?#%]/g,encodeURIComponent),vs=raw===enc?[enc]:[raw,enc],k=0;
+  function go(){
+    return fetchJSON(a.base+"/"+res+"/"+type+"/"+vs[k]+".json"+(a.qs||"")).catch(function(e){if(++k<vs.length)return go();throw e});
+  }
+  return go();
+}
+
+function loadSource(s,tried){
+  return sfetch(s.url).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(function(t){
+    var j=null;try{j=JSON.parse(t)}catch(e){}
+    if(!j&&!tried&&/^\s*</.test(t)&&!/manifest\.json/i.test(s.url)){
+      var u2=s.url.replace(/[?#].*$/,"").replace(/\/+$/,"")+"/manifest.json"+(s.url.match(/\?[^#]*$/)||[""])[0];
+      return loadSource({url:u2},true).catch(function(){throw new Error("a URL é uma página, não uma lista M3U/JSON nem um addon")});
+    }
+    if(j&&Array.isArray(j.resources)){
+      var qs0=(s.url.match(/\?[^#]*$/)||[""])[0],base0=s.url.replace(/[?#].*$/,"").replace(/\/manifest\.json$/,"").replace(/\/+$/,"");
+      manifests=manifests.filter(function(m){return m.base!==base0}).concat([{base:base0,qs:qs0,resources:j.resources,types:j.types||[],idPrefixes:j.idPrefixes||[]}]);
+      if(!Array.isArray(j.catalogs))return[];
+    }
+    if(j&&Array.isArray(j.catalogs)){
+      var qs=(s.url.match(/\?[^#]*$/)||[""])[0];
+      var base=s.url.replace(/[?#].*$/,"").replace(/\/manifest\.json$/,"").replace(/\/+$/,"");
+      var cats=j.catalogs.filter(function(c){
+        return !(c.extra||[]).some(function(x){return x&&x.isRequired&&x.name!=="skip"})&&!(c.extraRequired||[]).some(function(n){return n!=="skip"});
+      });
+      if(!cats.length)cats=j.catalogs;
+      return pool(cats.map(function(c){return function(){
+        var u=base+"/catalog/"+c.type+"/"+encodeURIComponent(c.id)+".json"+qs;
+        return fetchJSON(u).catch(function(){return fetchJSON(u)}).then(function(d){
+          return (d.metas||[]).map(function(m){return{name:m.name||m.title||"Sem nome",logo:m.poster||m.logo||"",background:m.background||m.fanart||"",description:m.description||m.overview||"",year:m.releaseInfo||m.year||"",genres:m.genres||[],group:c.name||c.type,cid:c.id,addon:{base:base,qs:qs,type:m.type||c.type,id:m.id}}});
+        }).catch(function(){return[]});
+      }}),6).then(function(a){return[].concat.apply([],a)});
+    }
+    return parseText(t);
+  });
+}
+
+var catFlat=[],catAddon=[],loadGen=0,busy=false;
+function status(){
+  if(busy){msg("Carregando…");return}
+  var act=addons.some(function(a){return a.on!==false});
+  msg(cl().length?"":(mode==="mv"?"Nenhum filme ou série encontrado. Veja o status de cada fonte na área restrita.":mode==="an"?"Nenhum anime encontrado. O catálogo do Crunchyroll vem do addon Streaming Catalogs: confira se ele está instalado e ativo na área restrita.":(act?"Nenhum canal encontrado nos addons ativos.":"Nenhum addon ativo. Adicione um na área restrita.")));
+}
+function isMov(i){return i.addon&&/^(movie|series|anime)$/.test(i.addon.type)}
+function markAddon(l){l.forEach(function(i){if(i.addon&&/^(series|anime)$/.test(i.addon.type)){i.kind="series";i.lazy=true}});return l}
+function isAnimeItem(i){return /crunchy|anime/i.test(i.group||"")||/^cru/i.test(i.cid||"")||(i.addon&&i.addon.type==="anime")}
+var REC_GROUP="Recomendados",recItems=[];
+var REC=[["Attack on Titan","series"],["Death Note","series"],["Fullmetal Alchemist: Brotherhood","series"],["Demon Slayer: Kimetsu no Yaiba","series"],["Jujutsu Kaisen","series"],["One Piece","series"],["Naruto","series"],["Hunter x Hunter","series"],["Cowboy Bebop","series"],["One Punch Man","series"],["My Hero Academia","series"],["Steins;Gate","series"],["Code Geass: Lelouch of the Rebellion","series"],["Neon Genesis Evangelion","series"],["Chainsaw Man","series"],["Spy x Family","series"],["Vinland Saga","series"],["Mob Psycho 100","series"],["Dr. Stone","series"],["Haikyu!!","series"],["Sousou no Frieren","series"],["Your Name.","movie"],["Spirited Away","movie"],["A Silent Voice","movie"],["Weathering with You","movie"],["Princess Mononoke","movie"],["Akira","movie"],["Perfect Blue","movie"],["Jujutsu Kaisen 0","movie"]];
+function loadRec(){
+  var cache=null;
+  try{cache=JSON.parse(localStorage.getItem("nerdtv-rec")||"null")}catch(e){}
+  if(cache&&cache.items&&cache.items.length&&Date.now()-cache.t<6048e5){recItems=markAddon(cache.items);buildMovies();return}
+  pool(REC.map(function(r){return function(){
+    return fetchJSON(CINEMETA.base+"/catalog/"+r[1]+"/top/search="+encodeURIComponent(r[0])+".json").then(function(d){
+      var ms=(d.metas||[]).filter(function(m){return m&&m.id&&m.poster});
+      var m=ms.filter(function(x){return(x.genres||[]).some(function(g){return/animation|anime/i.test(g)})})[0]||ms[0];
+      if(!m)return null;
+      return{name:m.name||r[0],logo:m.poster||"",background:m.background||"",description:m.description||"",year:m.releaseInfo||m.year||"",genres:m.genres||[],group:REC_GROUP,rec:true,addon:{base:CINEMETA.base,qs:"",type:r[1],id:m.id}};
+    }).catch(function(){return null});
+  }}),6).then(function(a){
+    var seenId={};
+    recItems=markAddon(a.filter(function(x){if(!x||seenId[x.addon.id])return false;seenId[x.addon.id]=1;return true}));
+    if(recItems.length)try{localStorage.setItem("nerdtv-rec",JSON.stringify({t:Date.now(),items:recItems}))}catch(e){}
+    buildMovies();
+    if(mode==="an"){fillGroups();render();status()}
+  });
+}
+function buildMovies(){
+  var all=addonMov.concat(catAddon).concat(groupMovies(catFlat));
+  var srt=function(a,b){return a.name.localeCompare(b.name,"pt-BR")};
+  movies=all.filter(function(i){return !isAnimeItem(i)}).sort(srt);
+  animes=all.filter(isAnimeItem).sort(srt).concat(recItems);
+}
+function loadChannels(){
+  var act=addons.filter(function(a){return a.on!==false});
+  var gen=++loadGen;
+  manifests=[];busy=true;msg("Carregando…");
+  var pA=Promise.all(act.map(function(a){
+    return loadSource(a).then(function(d){a.err="";a.n=d.length;return d}).catch(function(e){a.err=e.message;a.n=0;return[]});
+  })).then(function(arr){
+    if(gen!==loadGen)return;
+    var all=[].concat.apply([],arr);
+    items=all.filter(function(i){return !isMov(i)});
+    addonMov=markAddon(all.filter(isMov));
+    buildMovies();renderAddons();fillGroups();render();
+  });
+  var pC=loadCatalogs(function(r){
+    if(gen!==loadGen)return;
+    catFlat=r.flat;catAddon=r.addon;
+    buildMovies();fillGroups();render();
+  }).then(function(r){
+    if(gen!==loadGen)return;
+    catFlat=r.flat;catAddon=r.addon;
+    buildMovies();renderCatalogs();fillGroups();render();
+  });
+  Promise.all([pA,pC]).then(function(){
+    if(gen!==loadGen)return;
+    busy=false;status();
+  });
+}
+
+function renderAddons(){
+  var l=$("aList");l.innerHTML="";
+  if(!addons.length){l.innerHTML='<p class="h">Nenhum addon instalado.</p>';return}
+  addons.forEach(function(a,idx){
+    var d=document.createElement("div");d.className="ad"+(a.on===false?" off":"");
+    var info=document.createElement("div");info.className="info";
+    var n=document.createElement("div");n.className="nm";n.textContent=a.name;
+    var u=document.createElement("div");u.className="u";u.textContent=a.url;
+    var st=document.createElement("div");st.className="st";
+    if(a.on===false)st.textContent="Desativado";
+    else if(a.err){st.textContent="Erro: "+a.err;st.className="st bad"}
+    else if(a.n!=null)st.textContent=a.n+" itens";
+    info.appendChild(n);info.appendChild(u);info.appendChild(st);
+    var t=document.createElement("button");t.className="btn";t.textContent=a.on===false?"Ativar":"Desativar";
+    t.onclick=function(){a.on=(a.on===false);saveAddons();loadChannels()};
+    var r=document.createElement("button");r.className="btn";r.textContent="Remover";
+    r.onclick=function(){addons.splice(idx,1);saveAddons();loadChannels()};
+    d.appendChild(info);d.appendChild(t);d.appendChild(r);l.appendChild(d);
+  });
+}
+
+function addAddon(){
+  var m=$("aMsg");m.textContent="";
+  var u=$("aUrl").value.trim();
+  if(!u){m.textContent="Cole o link do addon.";return}
+  u=u.replace(/^stremio:\/\//i,"https://");
+  if(!/^https?:\/\//i.test(u)){m.textContent="O link deve começar com http://, https:// ou stremio://";return}
+  if(/\/$/.test(u))u+="manifest.json";
+  if(addons.some(function(a){return a.url===u})){m.textContent="Esse addon já foi adicionado.";return}
+  var name=$("aName").value.trim();
+  if(!name){try{name=new URL(u).hostname}catch(e){name="Addon"}}
+  addons.push({id:"a"+Date.now(),name:name,url:u,on:true});
+  saveAddons();
+  $("aUrl").value="";$("aName").value="";
+  m.textContent="";
+  loadChannels();
+}
+
+var mvPlaying=false;
+function showTab(t){
+  if(mvPlaying)stopPlay();
+  var ad=t==="ad",mvT=t==="mv",anT=t==="an",cat=mvT||anT,prev=mode;
+  if(!ad){mode=mvT?"mv":anT?"an":"tv";$("side").classList.remove("ser")}
+  $("addonsView").style.display=ad?"block":"none";
+  $("mvView").style.display=cat?"block":"none";
+  $("seriesView").style.display="none";
+  $("appView").style.display=(ad||cat)?"none":"flex";
+  $("appView").classList.remove("mvmode","mvser");
+  $("tabAd").className="tab"+(ad?" on":"");
+  $("tabCh").className="tab"+(t==="ch"?" on":"");
+  $("tabMv").className="tab"+(mvT?" on":"");
+  $("tabAn").className="tab"+(anT?" on":"");
+  $("bSide").style.display=(ad||cat)?"none":"";
+  if(cat){$("mq").placeholder=anT?"Buscar anime…":"Buscar filme ou série…";if(prev!==mode)$("mq").value=""}
+  if(!ad){$("q").placeholder="Buscar canal…";$("q").value="";fillGroups();render();status()}
+}
+
+/* ---- catálogo de filmes ---- */
+function posterCard(i){
+  var b=document.createElement("button");b.className="mc";b.title=i.name;
+  var p=document.createElement("div");p.className="mp";p.textContent=i.name;
+  if(i.logo){var img=document.createElement("img");img.loading="lazy";img.alt="";img.src=i.logo;img.onerror=function(){img.remove()};p.appendChild(img)}
+  if(i.kind==="series"){var bd=document.createElement("div");bd.className="mb";bd.textContent=mode==="an"?"ANIME":"SÉRIE";p.appendChild(bd)}
+  var n=document.createElement("div");n.className="mn";n.textContent=i.name;p.appendChild(n);
+  b.appendChild(p);b.onclick=function(){openMovie(i)};
+  return b;
+}
+function mvRow(title,list,key,total){
+  var r=document.createElement("div");r.className="mrow";
+  var h=document.createElement("div");h.className="mrh";
+  var t=document.createElement("h3");t.textContent=title;h.appendChild(t);
+  if(key&&total>40){var m=document.createElement("button");m.className="mlink";m.textContent="Ver tudo ("+total+") ›";m.onclick=function(){$("mg").value=key;renderCatalog()};h.appendChild(m)}
+  var sc=document.createElement("div");sc.className="mscr";
+  list.slice(0,40).forEach(function(i){sc.appendChild(posterCard(i))});
+  function arrow(c,tx,d){var a=document.createElement("button");a.className="rb "+c;a.textContent=tx;a.setAttribute("aria-label",d>0?"Avançar":"Voltar");a.onclick=function(){sc.scrollBy({left:d*sc.clientWidth*.8,behavior:"smooth"})};return a}
+  r.appendChild(h);r.appendChild(sc);r.appendChild(arrow("l","‹",-1));r.appendChild(arrow("r","›",1));
+  return r;
+}
+function heroEl(list){
+  var c=list.filter(function(i){return i.logo});
+  if(!c.length)return null;
+  var i=c[(new Date().getDate()*7)%c.length];
+  var h=document.createElement("div");h.className="hero";
+  var bg=document.createElement("div");bg.className="hbg";bg.style.backgroundImage='url("'+i.logo.replace(/"/g,"%22")+'")';
+  var cc=document.createElement("div");cc.className="hc";
+  var im=document.createElement("img");im.className="hp";im.alt="";im.src=i.logo;im.onerror=function(){im.style.display="none"};
+  var tx=document.createElement("div");tx.className="ht";
+  var t=document.createElement("h2");t.textContent=i.name;
+  var g=document.createElement("div");g.className="hg";g.textContent=(mode==="an"?"Anime":i.kind==="series"?"Série":"Filme")+(i.group?" · "+i.group:"");
+  var bt=document.createElement("button");bt.className="btn pri";bt.textContent=i.kind==="series"?"▶ Ver episódios":"▶ Assistir";bt.onclick=function(){openMovie(i)};
+  tx.appendChild(t);tx.appendChild(g);tx.appendChild(bt);
+  cc.appendChild(im);cc.appendChild(tx);h.appendChild(bg);h.appendChild(cc);
+  return h;
+}
+function renderCatalog(){
+  var q=$("mq").value.toLowerCase().trim(),g=$("mg").value,box=$("mvRows");
+  box.innerHTML="";
+  var src=cl();
+  if(!src.length)return;
+  if(q||g){
+    var names={};src.forEach(function(i){if(!i.rec)names[i.name.toLowerCase()]=1});
+    var list=src.filter(function(i){return(!g||i.group===g)&&(!q||i.name.toLowerCase().indexOf(q)>-1)&&(g===REC_GROUP||!i.rec||!names[i.name.toLowerCase()])});
+    var c=document.createElement("div");c.className="mvcnt";
+    c.textContent=list.length?list.length+" títulos"+(list.length>300?" (mostrando 300, use a busca)":""):(mode==="an"?"Nenhum anime":"Nenhum filme ou série")+" para mostrar.";
+    box.appendChild(c);
+    var gr=document.createElement("div");gr.className="mgrid";
+    list.slice(0,300).forEach(function(i){gr.appendChild(posterCard(i))});
+    box.appendChild(gr);
+    return;
+  }
+  var h=heroEl(src);if(h)box.appendChild(h);
+  var map={},keys=[];
+  src.forEach(function(i){var k=i.group||"";if(!map[k]){map[k]=[];keys.push(k)}map[k].push(i)});
+  keys.sort(function(a,b){return(b===REC_GROUP)-(a===REC_GROUP)||map[b].length-map[a].length});
+  keys.slice(0,40).forEach(function(k){box.appendChild(mvRow(k||(mode==="an"?"Animes":"Filmes e séries"),map[k],k,map[k].length))});
+}
+function openMovie(i){
+  mvPlaying=true;curEp=null;curSeries=null;
+  runId++;clearTimeout(wd);kill();
+  $("mvView").style.display="none";$("seriesView").style.display="none";$("appView").style.display="flex";
+  var a=$("appView");a.classList.add("mvmode");
+  $("bSide").style.display="none";
+  if(i.kind==="series"){openSeries(i)}
+  else{a.classList.remove("mvser");$("side").classList.remove("ser");$("mvBack").textContent="← Catálogo";play(i)}
+}
+function stopPlay(){
+  mvPlaying=false;runId++;clearTimeout(wd);kill();
+  cur=null;curEp=null;curSeries=null;
+  $("appView").classList.remove("mvser");
+  $("now").textContent="Escolha um canal na lista ao lado para assistir.";msg("");
+}
+
+function fillGroups(){
+  var s=$(isCat()?"mg":"grp"),set={},keep=s.value;
+  cl().forEach(function(i){if(i.group)set[i.group]=1});
+  s.innerHTML="";
+  var o=document.createElement("option");o.value="";o.textContent="🏠 Todas as categorias";s.appendChild(o);
+  Object.keys(set).sort().forEach(function(g){var p=document.createElement("option");p.value=g;p.textContent=catIcon(g)+" "+g;s.appendChild(p)});
+  s.value=set[keep]?keep:"";
+}
+
+function render(){
+  if(isCat()){renderCatalog();return}
+  var q=$("q").value.toLowerCase(),g=$("grp").value,grid=$("grid");
+  grid.innerHTML="";
+  var list=cl().filter(function(i){return(!g||i.group===g)&&(!q||i.name.toLowerCase().indexOf(q)>-1)});
+  $("cnt").textContent=list.length+(mode==="mv"?" títulos":" canais")+(list.length>300?" (mostrando 300, use a busca)":"");
+  if(!list.length){var em=document.createElement("div");em.className="cnt";em.textContent=mode==="mv"?"Nenhum filme ou série para mostrar.":"Nenhum canal para mostrar.";grid.appendChild(em)}
+  list.slice(0,300).forEach(function(i){
+    var b=document.createElement("button");b.className="card"+(cur===i?" on":"");
+    
+    var im=document.createElement("div");im.className="img";
+    if(i.logo){
+      var img=document.createElement("img");img.loading="lazy";img.alt="";img.src=i.logo;
+      img.onerror=function(){im.textContent=i.name.charAt(0).toUpperCase()};
+      im.appendChild(img);
+    } else {
+      im.textContent=i.name.charAt(0).toUpperCase();
+    }
+
+    var info=document.createElement("div");info.className="info";
+    var n=document.createElement("div");n.className="nm";n.textContent=i.name;
+    info.appendChild(n);
+
+    if(i.group||i.kind==="series"){
+      var gt=document.createElement("div");gt.className="grp-tag";gt.textContent=i.kind==="series"?"📺 Série"+(i.eps?" · "+i.eps.length+" ep.":""):catIcon(i.group)+" "+i.group;
+      info.appendChild(gt);
+    }
+
+    b.appendChild(im);
+    b.appendChild(info);
+    b.onclick=function(){if(i.kind==="series")openSeries(i);else{curEp=null;play(i)}};
+    grid.appendChild(b);
+  });
+}
+
+function kill(){
+  if(hls){try{hls.destroy()}catch(e){}hls=null}
+  if(dash){try{dash.reset()}catch(e){}dash=null}
+  if(mp){try{mp.destroy()}catch(e){}mp=null}
+  v.pause();v.removeAttribute("src");v.load();
+  stopLiveWatch();
+}
+var wd=null,runId=0,retry=0,lastErr="",streamNote="";
+var liveTimer=null;
+function isLiveStream(){
+  if(mode!=="tv")return false;
+  if(hls&&typeof hls.liveSyncPosition==="number")return true;
+  try{
+    if(!isFinite(v.duration)||v.duration===Infinity)return true;
+    if(v.seekable&&v.seekable.length){
+      var end=v.seekable.end(v.seekable.length-1);
+      if(isFinite(end)&&end-v.currentTime<120&&(end-v.seekable.start(0)<3600))return true;
+    }
+  }catch(e){}
+  return false;
+}
+function liveEdge(){
+  try{
+    if(hls&&typeof hls.liveSyncPosition==="number")return hls.liveSyncPosition;
+    if(v.seekable&&v.seekable.length)return v.seekable.end(v.seekable.length-1);
+  }catch(e){}
+  return null;
+}
+function updateLiveBadge(){
+  var box=$("playerBox"),badge=$("liveBadge"),txt=$("liveBadgeText");
+  if(!box||!badge)return;
+  if(mode!=="tv"||$("appView").style.display==="none"){
+    box.classList.remove("live");badge.classList.remove("show","behind");
+    return;
+  }
+  if(!isLiveStream()){
+    box.classList.remove("live");badge.classList.remove("show","behind");
+    return;
+  }
+  box.classList.add("live");
+  badge.classList.add("show");
+  var edge=liveEdge(),behind=false;
+  if(edge!=null&&isFinite(edge)){
+    var lag=edge-v.currentTime;
+    behind=lag>12;
+  }
+  if(behind){
+    badge.classList.add("behind");
+    txt.textContent="IR PARA AO VIVO";
+  }else{
+    badge.classList.remove("behind");
+    txt.textContent="AO VIVO";
+  }
+}
+function startLiveWatch(){
+  stopLiveWatch();
+  updateLiveBadge();
+  liveTimer=setInterval(updateLiveBadge,1500);
+}
+function stopLiveWatch(){
+  if(liveTimer){clearInterval(liveTimer);liveTimer=null}
+  var box=$("playerBox"),badge=$("liveBadge");
+  if(box)box.classList.remove("live");
+  if(badge)badge.classList.remove("show","behind");
+}
+function goLive(){
+  var edge=liveEdge();
+  if(edge==null||!isFinite(edge))return;
+  try{
+    v.currentTime=Math.max(0,edge-1.5);
+    v.play().catch(function(){});
+  }catch(e){}
+  updateLiveBadge();
+}
+function order(u){
+  var p=u.split("?")[0].toLowerCase();
+  if(/\.m3u8$/.test(p)||/m3u8/i.test(u))return["hls","native","mpegts"];
+  if(/\.mpd$/.test(p))return["dash","native"];
+  if(/\.flv$/.test(p))return["mpegts","native"];
+  if(/\.(ts|mts|m2ts)$/.test(p))return["mpegts","native","hls"];
+  if(/\.(mp4|m4v|webm|ogv|mov|mkv|avi|3gp|mpg|mpeg|mp3|aac|ogg|oga|opus|m4a|flac|wav|weba)$/.test(p))return["native","mpegts","hls"];
+  return["native","hls","mpegts","dash"];
+}
+function fmtInfo(u){
+  var p=u.split("?")[0].toLowerCase(),m=p.match(/\.([a-z0-9]{2,5})$/);
+  return (m?m[1]:"sem extensão")+" · "+(/^https/i.test(u)?"https":"http");
+}
+function merr(){var e=v.error;return e?("erro "+e.code+(e.message?" ("+e.message+")":"")):""}
+function run(list,k,u){
+  clearTimeout(wd);
+  var id=runId;
+  if(k>=list.length){msg("Não foi possível reproduzir ("+fmtInfo(u)+"). "+(streamNote?streamNote+" ":"")+"O stream pode estar fora do ar, bloqueado por CORS, em http:// (o site é https) ou usar um codec que o navegador não suporta (HEVC/H.265, AC3, alguns MKV/AVI)."+(lastErr?" Detalhe: "+lastErr+".":"")+" Link: "+shortUrl(u));return}
+  var eng=list[k][0],src=list[k][1],failed=false,started=false;
+  function ok(){
+    if(id!==runId||failed)return;
+    started=true;clearTimeout(wd);msg("");
+    // Detecta tela preta com som (codec de vídeo não suportado, ex.: H.265)
+    setTimeout(function(){
+      if(id!==runId||failed)return;
+      if(v.videoWidth===0 && v.readyState>=2 && !v.paused){
+        msg("Som tocando, mas a tela está preta. O codec de vídeo (geralmente H.265/HEVC) não é suportado pelo seu navegador. Tente outro título ou outro navegador.");
+      }
+    },2500);
+  }
+  function next(why){
+    if(id!==runId||failed)return;
+    failed=true;clearTimeout(wd);
+    if(typeof why==="string"&&why)lastErr=(lastErr?lastErr+" | ":"")+eng+": "+why;
+    if(started){
+      if(retry++<3){msg("Reconectando…");setTimeout(function(){if(id===runId)run(list,k,u)},1500)}
+      else{kill();msg("A transmissão foi interrompida.")}
+      return;
+    }
+    kill();run(list,k+1,u);
+  }
+  kill();
+  v.onplaying=v.onloadeddata=v.oncanplay=ok;
+  try{
+    if(eng==="hls"){
+      if(!(window.Hls&&Hls.isSupported()))return next("hls.js indisponível");
+      var h=hls=new Hls({
+        enableWorker:true,
+        lowLatencyMode:false,
+        maxBufferLength:40,
+        maxMaxBufferLength:80,
+        startLevel:-1
+      }),rec=0;
+      h.loadSource(src);h.attachMedia(v);
+      h.on(Hls.Events.ERROR,function(e,d){
+        if(!d.fatal)return;
+        if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&rec++<2){h.recoverMediaError();return}
+        if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&started&&rec++<2){h.startLoad();return}
+        next(d.details||d.type);
+      });
+    }else if(eng==="dash"){
+      if(!window.dashjs)return next("dash.js indisponível");
+      dash=dashjs.MediaPlayer().create();dash.initialize(v,src,true);
+      dash.on(dashjs.MediaPlayer.events.ERROR,function(){next("erro DASH")});
+    }else if(eng==="mpegts"){
+      if(!(window.mpegts&&mpegts.isSupported()))return next("mpegts.js indisponível");
+      mp=mpegts.createPlayer({type:/\.flv(\?|$)/i.test(src)?"flv":"mpegts",isLive:mode==="tv",url:src});
+      mp.attachMediaElement(v);mp.load();
+      mp.on(mpegts.Events.ERROR,function(t,d){next(d||t)});
+    }else v.src=src;
+  }catch(e){return next(e.message)}
+  v.onerror=function(){next(merr()||"erro de mídia")};
+  wd=setTimeout(function(){next("sem resposta em 15s")},15000);
+  v.play().catch(function(){});
+}
+function shortUrl(u){try{var x=new URL(u),t=x.host+x.pathname;return t.length>80?t.slice(0,80)+"…":t}catch(e){return String(u).slice(0,80)}}
+function known(u){return /\.(m3u8|mpd|flv|ts|mts|m2ts|mp4|m4v|webm|ogv|mov|mkv|avi|3gp|mpg|mpeg|mp3|aac|ogg|oga|opus|m4a|flac|wav|weba)$/i.test(u.split("?")[0])||/m3u8/i.test(u)}
+function probe(u){
+  return new Promise(function(res){
+    var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort();res(null)},6000);
+    fetch(u,c?{signal:c.signal}:undefined).then(function(r){
+      clearTimeout(t);
+      var o={ct:(r.headers.get("content-type")||"").toLowerCase(),status:r.status,url:r.url};
+      if(c)c.abort();res(o);
+    },function(){clearTimeout(t);res(null)});
+  });
+}
+function startStream(i,u){
+  var us=(Array.isArray(u)?u:[u]).slice(0,4),id=++runId;
+  retry=0;lastErr="";
+  msg("Conectando…");
+  Promise.all(us.map(function(x){return known(x)?{u:x}:probe(x).then(function(p){return{u:x,p:p}})})).then(function(a){
+    if(id!==runId)return;
+    var l=[],bad="",info="";
+    a.forEach(function(e){
+      var x=e.u,p=e.p,o;
+      if(p){
+        var ct=p.ct.split(";")[0];
+        if(p.status>=400){bad=bad||"o servidor do vídeo respondeu HTTP "+p.status;return}
+        if(/text\/html|application\/json/.test(ct)){bad=bad||"o link devolveu uma página ("+ct+") e não um vídeo — pode ter expirado ou exigir login/cabeçalhos especiais";return}
+        info=info||("tipo do link: "+(ct||"desconhecido"));
+        o=/mpegurl/.test(ct)?["hls","native","mpegts"]:/dash\+xml/.test(ct)?["dash","native"]:/mp2t|mpeg-ts/.test(ct)?["mpegts","native","hls"]:/^(video|audio)\//.test(ct)?["native","mpegts","hls"]:order(known(p.url||"")?p.url:x);
+      }else{info=info||"verificação do link bloqueada pelo navegador (CORS)";o=order(x)}
+      if(/^http:\/\//i.test(x)&&location.protocol==="https:")l.push([o[0],x.replace(/^http:/i,"https:")]);
+      o.forEach(function(en){l.push([en,x])});
+    });
+    if(!l.length){msg("Não foi possível reproduzir ("+fmtInfo(us[0])+"). "+(streamNote?streamNote+" ":"")+(bad?"Detalhe: "+bad+". ":"")+"Link: "+shortUrl(us[0]));return}
+    lastErr=[bad,info].filter(Boolean).join(" | ");run(l,0,us[0]);
+  });
+}
+function getStreams(a){
+  var has=function(d){return d&&(d.streams||[]).some(function(x){return x&&x.url})};
+  return firstOk(providers("stream",a.type,a.id,a),"stream",a.type,a.id,has).catch(function(e){
+    return getMeta(a,function(d){return d&&d.meta}).then(function(m){
+      var mm=m.meta||{},alt=mm.imdb_id||(/^tt\d+/.test(mm.id||"")?mm.id:"");
+      if(!alt||alt===a.id)throw e;
+      return firstOk(providers("stream",a.type,alt,a),"stream",a.type,alt,has);
+    }).catch(function(){throw e});
+  });
+}
+function rank(x){
+  var p=x.url.split("?")[0].toLowerCase(),n=/m3u8/i.test(x.url)?0:/\.(mp4|m4v|webm)$/.test(p)?1:/\.mpd$/.test(p)?2:/\.(mkv|avi|wmv)$/.test(p)?4:3;
+  if(x.behaviorHints&&x.behaviorHints.notWebReady)n+=5;
+  return n;
+}
+
+function play(i){
+  cur=i;$("now").textContent="Reproduzindo: "+i.name;msg("");if(!isCat())render();
+  if(mode==="tv")startLiveWatch();else stopLiveWatch();
+  if(window.innerWidth <= 820) window.scrollTo({top:0,behavior:"smooth"});
+  if(i.addon){
+    msg("Buscando stream…");
+    getStreams(i.addon).then(function(d){
+      var ss=(d.streams||[]).filter(function(x){return x&&x.url});
+      if(!ss.length){msg("Este addon não retornou um link direto de vídeo para este item (apenas torrent ou link externo).");return}
+      ss.sort(function(a,b){return rank(a)-rank(b)});
+      streamNote=ss.some(function(x){var b=x.behaviorHints||{};return b.notWebReady||b.proxyHeaders})?"O addon marcou este link como não compatível com navegadores (exige cabeçalhos especiais ou player externo).":"";
+      msg("");startStream(i,ss.map(function(x){return x.url}));
+    }).catch(function(e){msg(/HTTP 404/.test(e.message)?"Este título não tem fonte de vídeo disponível no servidor agora (HTTP 404). Tente outro título.":"Falha ao buscar stream ("+e.message+").")});
+  }else startStream(i,i.url);
+}
+
+/* ---- catálogos (arquivos em IndexedDB) ---- */
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open("nerdtv",1);r.onupgradeneeded=function(){r.result.createObjectStore("f")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function idbDo(m,fn){return idb().then(function(d){return new Promise(function(res,rej){var t=d.transaction("f",m),q=fn(t.objectStore("f"));t.oncomplete=function(){res(q&&q.result)};t.onerror=function(){rej(t.error)}})})}
+function idbSet(k,x){return idbDo("readwrite",function(o){return o.put(x,k)})}
+function idbGet(k){return idbDo("readonly",function(o){return o.get(k)})}
+function idbDel(k){return idbDo("readwrite",function(o){return o.delete(k)})}
+
+var EP=[/^(.*?)[\s._-]*\bS(\d{1,2})\s*[ ._-]?E(\d{1,3})\b/i,/^(.*?)[\s._-]*\b(\d{1,2})x(\d{1,3})\b/i,/^(.*?)[\s._-]*\bT(?:emporada)?\s*(\d{1,2})[\s._-]*(?:E|EP|Epis[oó]dio)\s*(\d{1,3})\b/i];
+function epInfo(i){
+  if(i.show&&(i.season||i.episode))return{show:String(i.show),s:+i.season||1,e:+i.episode||0};
+  for(var k=0;k<EP.length;k++){var m=i.name.match(EP[k]);if(m){var sh=m[1].replace(/[\s._-]+$/,"").trim();if(sh)return{show:sh,s:+m[2],e:+m[3]}}}
+  return null;
+}
+function groupMovies(flat){
+  var out=[],map={};
+  flat.forEach(function(i){
+    var e=epInfo(i);
+    if(!e){out.push(i);return}
+    var k=e.show.toLowerCase(),sr=map[k];
+    if(!sr){sr=map[k]={kind:"series",name:e.show,logo:i.logo,group:i.group||"Séries",eps:[]};out.push(sr)}
+    if(!sr.logo)sr.logo=i.logo;
+    sr.eps.push({s:e.s,e:e.e,name:(i.show&&i.name)?i.name:"",url:i.url,logo:i.logo});
+  });
+  return out;
+}
+function allCatalogs(){return DEFAULT_CATALOGS.map(function(u,n){return{id:"d"+n,name:u,url:u,on:true,def:true}}).concat(catalogs)}
+function loadCatalogs(onPart){
+  var cs=allCatalogs().filter(function(c){return c.on!==false}),parts=[];
+  function comb(){
+    var all=[].concat.apply([],parts.filter(Boolean));
+    return{addon:markAddon(all.filter(isMov)),flat:all.filter(function(i){return !i.addon})};
+  }
+  return Promise.all(cs.map(function(c,k){
+    var tp=c.file?idbGet("c-"+c.id).then(function(t){if(t==null)throw new Error("arquivo não está neste navegador");return parseText(t)}):loadSource(c);
+    return tp.then(function(f){c.err="";c.n=f.length;parts[k]=f;if(onPart)onPart(comb());return f}).catch(function(e){c.err=e.message;c.n=0;return[]});
+  })).then(function(){return comb()});
+}
+function renderCatalogs(){
+  var l=$("cList");l.innerHTML="";
+  var all=allCatalogs();
+  if(!all.length){l.innerHTML='<p class="h">Nenhum catálogo adicionado.</p>';return}
+  all.forEach(function(c){
+    var d=document.createElement("div");d.className="ad"+(c.on===false?" off":"");
+    var info=document.createElement("div");info.className="info";
+    var n=document.createElement("div");n.className="nm";n.textContent=(c.file?"📄 ":"🔗 ")+c.name+(c.def?" (padrão)":"");
+    var st=document.createElement("div");st.className="st";
+    if(c.on===false)st.textContent="Desativado";
+    else if(c.err){st.textContent="Erro: "+c.err;st.className="st bad"}
+    else if(c.n!=null)st.textContent=c.n+" itens";
+    info.appendChild(n);info.appendChild(st);d.appendChild(info);
+    if(!c.def){
+      var t=document.createElement("button");t.className="btn";t.textContent=c.on===false?"Ativar":"Desativar";
+      t.onclick=function(){c.on=(c.on===false);saveCatalogs();loadChannels()};
+      var r=document.createElement("button");r.className="btn";r.textContent="Remover";
+      r.onclick=function(){catalogs=catalogs.filter(function(x){return x!==c});saveCatalogs();if(c.file)idbDel("c-"+c.id).catch(function(){});loadChannels()};
+      d.appendChild(t);d.appendChild(r);
+    }
+    l.appendChild(d);
+  });
+}
+$("cFile").onchange=function(){
+  var f=this.files[0],m=$("cMsg");if(!f)return;this.value="";
+  m.textContent="Lendo arquivo…";
+  f.text().then(function(t){
+    if(!parseText(t).length){m.textContent="Não encontrei itens nesse arquivo. Use M3U ou JSON com nome e url.";return}
+    var id="f"+Date.now();
+    return idbSet("c-"+id,t).then(function(){catalogs.push({id:id,name:f.name,file:true,on:true});saveCatalogs();m.textContent="";loadChannels()});
+  }).catch(function(e){m.textContent="Falha ao salvar o arquivo: "+e.message});
+};
+$("cAdd").onclick=function(){
+  var u=$("cUrl").value.trim(),m=$("cMsg");m.textContent="";
+  if(!/^https?:\/\//i.test(u)){m.textContent="Cole um link começando com http:// ou https://";return}
+  if(catalogs.some(function(c){return c.url===u})){m.textContent="Esse catálogo já foi adicionado.";return}
+  var nm;try{nm=new URL(u).pathname.split("/").pop()||new URL(u).hostname}catch(e){nm="Catálogo"}
+  catalogs.push({id:"u"+Date.now(),name:nm,url:u,on:true});saveCatalogs();$("cUrl").value="";loadChannels();
+};
+
+/* ---- séries: pré-visualização cinematográfica ---- */
+var curSeries=null,curSeason=null,curEp=null,seen={};
+try{seen=JSON.parse(localStorage.getItem("nerdtv-seen")||"{}")}catch(e){}
+function sk(sr,e){return sr.name+"|"+e.s+"|"+e.e}
+function byEp(a,b){return a.s-b.s||a.e-b.e}
+function setSeriesHero(sr){
+  var kk=document.querySelector(".series-kicker");if(kk)kk.textContent=mode==="an"?"ANIME":"SÉRIE";
+  $("seriesTitle").textContent=sr.name||"Série";
+  $("seriesDescription").textContent=sr.description||"Selecione um episódio para começar a assistir.";
+  var facts=[];
+  if(sr.year)facts.push(sr.year);
+  if(sr.genres&&sr.genres.length)facts.push(sr.genres.slice(0,3).join(" · "));
+  if(sr.group)facts.push(sr.group);
+  $("seriesFacts").innerHTML="";
+  facts.forEach(function(t){var s=document.createElement("span");s.textContent=t;$("seriesFacts").appendChild(s)});
+  var bg=sr.background||sr.logo||"";
+  $("seriesBackdrop").style.backgroundImage=bg?'url("'+String(bg).replace(/"/g,"%22")+'")':"linear-gradient(135deg,#303030,#101010)";
+  var poster=$("seriesPoster");
+  poster.src=sr.logo||"";
+  poster.style.display=sr.logo?"block":"none";
+}
+function openSeries(sr){
+  curSeries=sr;
+  $("seriesView").style.display="block";
+  $("mvView").style.display="none";
+  $("appView").style.display="none";
+  setSeriesHero(sr);
+  $("epSeason").innerHTML="";
+  $("epList").innerHTML="";
+  var note=function(t){var d=document.createElement("div");d.className="cnt";d.textContent=t;$("epList").appendChild(d)};
+  if(sr.lazy&&!sr.eps){
+    note("Carregando episódios…");
+    getMeta(sr.addon,function(d){return d&&d.meta&&d.meta.videos&&d.meta.videos.length}).catch(function(){return getMeta(sr.addon,function(d){return d&&d.meta})}).then(function(d){
+      var meta=d.meta||{};
+      sr.description=sr.description||meta.description||meta.overview||"";
+      sr.background=sr.background||meta.background||meta.fanart||"";
+      sr.logo=sr.logo||meta.poster||meta.logo||"";
+      sr.year=sr.year||meta.releaseInfo||meta.year||"";
+      sr.genres=sr.genres&&sr.genres.length?sr.genres:(meta.genres||[]);
+      sr.eps=(meta.videos||[]).map(function(x){return{s:+x.season||0,e:+(x.episode||x.number)||0,name:x.title||x.name||"",vid:x.id,logo:x.thumbnail||"",description:x.overview||x.description||x.plot||"",runtime:x.runtime||""}});
+      if(curSeries===sr){setSeriesHero(sr);buildSeasons()}
+    }).catch(function(e){if(curSeries===sr){$("epList").innerHTML="";note("Falha ao carregar episódios ("+e.message+").")}});
+  }else buildSeasons();
+}
+function buildSeasons(){
+  var sr=curSeries,sel=$("epSeason"),seas=[];
+  sel.innerHTML="";
+  (sr.eps||[]).forEach(function(e){if(seas.indexOf(e.s)<0)seas.push(e.s)});
+  seas.sort(function(a,b){return a-b});
+  seas.forEach(function(n){var o=document.createElement("option");o.value=n;o.textContent=n?"Temporada "+n:"Especiais";sel.appendChild(o)});
+  curSeason=(curEp&&sr.eps.indexOf(curEp)>-1)?curEp.s:seas[0];
+  sel.value=curSeason;
+  sel.style.display=seas.length>1?"":"none";
+  $("seasonHeading").textContent=curSeason?"Temporada "+curSeason:"Episódios especiais";
+  renderEps();
+}
+function renderEps(){
+  var sr=curSeries,box=$("epList");if(!sr||!sr.eps)return;
+  box.innerHTML="";
+  var l=sr.eps.filter(function(e){return e.s===+curSeason}).sort(byEp);
+  $("seasonHeading").textContent=curSeason?"Temporada "+curSeason:"Episódios especiais";
+  $("seasonSubheading").textContent=l.length?l.length+" episódio"+(l.length===1?"":"s")+" · Selecione para assistir":"Episódios disponíveis";
+  if(!l.length){var d=document.createElement("div");d.className="cnt";d.textContent="Este título não listou episódios.";box.appendChild(d);return}
+  l.forEach(function(e){
+    var b=document.createElement("button");b.className="episode-card"+(curEp===e?" on":"");
+    var thumb=document.createElement("div");thumb.className="episode-thumb";thumb.textContent="▶";
+    if(e.logo){var im=document.createElement("img");im.loading="lazy";im.alt="";im.src=e.logo;im.onerror=function(){im.remove()};thumb.appendChild(im)}
+    var num=document.createElement("span");num.className="episode-number";num.textContent="EPISÓDIO "+e.e;thumb.appendChild(num);
+    var play=document.createElement("span");play.className="episode-play";play.textContent="▶";thumb.appendChild(play);
+    var info=document.createElement("div");info.className="episode-info";
+    var title=document.createElement("div");title.className="episode-title";title.textContent=e.name||("Episódio "+e.e);
+    var desc=document.createElement("div");desc.className="episode-description";desc.textContent=e.description||"Selecione este episódio para iniciar a reprodução.";
+    var status=document.createElement("div");status.className="episode-status";status.textContent=seen[sk(sr,e)]?"✓ ASSISTIDO":(e.runtime||("TEMPORADA "+e.s));
+    info.appendChild(title);info.appendChild(desc);info.appendChild(status);
+    b.appendChild(thumb);b.appendChild(info);
+    b.onclick=function(){playEp(sr,e)};
+    box.appendChild(b);
+  });
+}
+function playEp(sr,e){
+  curEp=e;seen[sk(sr,e)]=1;
+  try{localStorage.setItem("nerdtv-seen",JSON.stringify(seen))}catch(x){}
+  var nm=sr.name+" · T"+e.s+" E"+e.e+(e.name?" — "+e.name:"");
+  $("seriesView").style.display="none";
+  $("appView").style.display="flex";
+  $("appView").classList.add("mvmode");
+  $("appView").classList.remove("mvser");
+  $("bSide").style.display="none";
+  $("mvBack").textContent="← Episódios";
+  $("now").textContent=nm;
+  play(e.vid?{name:nm,addon:{base:sr.addon.base,qs:sr.addon.qs,type:sr.addon.type,id:e.vid}}:{name:nm,url:e.url});
+  renderEps();
+}
+$("epSeason").onchange=function(){curSeason=+this.value;renderEps()};
+$("seriesBack").onclick=function(){curSeries=null;$("seriesView").style.display="none";$("mvView").style.display="block";};
+v.addEventListener("ended",function(){
+  if(!curSeries||!curEp||!curSeries.eps)return;
+  var l=curSeries.eps.slice().sort(byEp),k=l.indexOf(curEp);
+  if(k>=0&&k<l.length-1){var nx=l[k+1];curSeason=nx.s;$("epSeason").value=nx.s;playEp(curSeries,nx)}
+});
+
+/* ---- navegação de canais pelo teclado/controle ---- */
+var zapTimer=null;
+function visibleChannels(){
+  var q=$("q").value.toLowerCase(),g=$("grp").value;
+  return cl().filter(function(i){return(!g||i.group===g)&&(!q||i.name.toLowerCase().indexOf(q)>-1)});
+}
+function showChannelPreview(ch){
+  var box=$("channelPreview"),logo=$("channelPreviewLogo");
+  if(!ch)return;
+  logo.innerHTML="";
+  if(ch.logo){
+    var im=document.createElement("img");im.alt="";im.src=ch.logo;
+    im.onerror=function(){logo.textContent=(ch.name||"TV").charAt(0).toUpperCase()};
+    logo.appendChild(im);
+  }else logo.textContent=(ch.name||"TV").charAt(0).toUpperCase();
+  $("channelPreviewName").textContent=ch.name||"Canal";
+  $("channelPreviewGroup").textContent=ch.group||"TV ao vivo";
+  box.classList.add("show");
+  clearTimeout(zapTimer);
+  zapTimer=setTimeout(function(){box.classList.remove("show")},2600);
+}
+function zapChannel(step){
+  var list=visibleChannels();if(!list.length)return;
+  var idx=list.indexOf(cur);
+  if(idx<0)idx=step>0?-1:0;
+  idx=(idx+step+list.length)%list.length;
+  var next=list[idx];
+  showChannelPreview(next);
+  play(next);
+}
+document.addEventListener("keydown",function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  var target=e.target;
+  if(target&&(/INPUT|TEXTAREA|SELECT/.test(target.tagName)||target.isContentEditable))return;
+
+  // Setas ← → : pular 15 segundos no vídeo (segurar = continua avançando/voltando)
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+    if($("appView").style.display==="none")return;
+    if(!v.src&&!hls&&!dash&&!mp)return;
+    e.preventDefault();
+    var step=e.key==="ArrowLeft"?-15:15;
+    try{
+      var t=v.currentTime+step;
+      if(t<0)t=0;
+      if(v.duration&&!isNaN(v.duration)&&t>v.duration)t=v.duration;
+      v.currentTime=t;
+    }catch(err){}
+    return;
+  }
+
+  // Setas ↑ ↓ : só no modo TV (trocar canal)
+  if(mode!=="tv"||$("appView").style.display==="none"||$("seriesView").style.display==="block")return;
+  if(e.key==="ArrowUp"||e.key==="ArrowDown"){
+    e.preventDefault();
+    zapChannel(e.key==="ArrowUp"?-1:1);
+  }
+});
+
+$("q").oninput=render;
+$("grp").onchange=render;
+$("reload").onclick=loadChannels;
+$("liveBadge").onclick=function(){if(this.classList.contains("behind"))goLive()};
+$("tabCh").onclick=function(){showTab("ch")};
+$("tabMv").onclick=function(){showTab("mv")};
+$("tabAn").onclick=function(){showTab("an")};
+$("mvBack").onclick=function(){
+  if(curSeries){
+    runId++;clearTimeout(wd);kill();cur=null;
+    $("appView").style.display="none";
+    $("seriesView").style.display="block";
+    $("mvBack").textContent="← Episódios";
+    return;
+  }
+  showTab(mode==="an"?"an":"mv");
+};
+$("mq").oninput=renderCatalog;
+$("mg").onchange=renderCatalog;
+
+var HASH="9f479791bfc1b219b18de291f23b4b9b1fb695965a887582e369cb32746025ae",unlocked=false,lockedUntil=0;
+try{unlocked=sessionStorage.getItem("nerdtv-ok")==="1"}catch(e){}
+function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode("nerdtv:"+t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
+function footer(){$("fAdT").textContent=unlocked&&$("addonsView").style.display==="block"?"Sair da área restrita":"Acesso restrito"}
+function openGate(){$("gPw").value="";$("gErr").textContent="";$("gate").classList.remove("hide");$("gPw").focus()}
+function closeGate(){$("gate").classList.add("hide")}
+function enter(){
+  if(Date.now()<lockedUntil){$("gErr").textContent="Aguarde um instante para tentar de novo.";return}
+  if(!window.crypto||!crypto.subtle){$("gErr").textContent="Abra o site em https para usar a senha.";return}
+  sha($("gPw").value).then(function(h){
+    if(h===HASH){
+      unlocked=true;try{sessionStorage.setItem("nerdtv-ok","1")}catch(e){}
+      closeGate();showTab("ad");footer();
+    }else{lockedUntil=Date.now()+1500;$("gErr").textContent="Senha incorreta.";$("gPw").select()}
+  });
+}
+$("fAd").onclick=function(){
+  if(!unlocked){openGate();return}
+  if($("addonsView").style.display==="block"){unlocked=false;try{sessionStorage.removeItem("nerdtv-ok")}catch(e){}showTab("ch");footer()}
+  else{showTab("ad");footer()}
+};
+$("tabCh").addEventListener("click",footer);$("tabMv").addEventListener("click",footer);$("tabAn").addEventListener("click",footer);
+$("gOk").onclick=enter;$("gCancel").onclick=closeGate;
+$("gPw").onkeydown=function(e){if(e.key==="Enter")enter();if(e.key==="Escape")closeGate()};
+$("gate").onclick=function(e){if(e.target===this)closeGate()};
+$("aAdd").onclick=addAddon;
+try{if(localStorage.getItem("nerdtv-side")==="0")$("appView").classList.add("nolist")}catch(e){}
+$("bSide").onclick=function(){
+  var a=$("appView");a.classList.toggle("nolist");
+  var closed=a.classList.contains("nolist");
+  $("bSide").title=closed?"Mostrar lista de canais":"Ocultar lista de canais";
+  $("bSide").setAttribute("aria-expanded",closed?"false":"true");
+  try{localStorage.setItem("nerdtv-side",closed?"0":"1")}catch(e){}
+};
+$("aUrl").onkeydown=function(e){if(e.key==="Enter")addAddon()};
+renderAddons();renderCatalogs();
+
+loadChannels();
+loadRec();
+})();
+</script>
+</body>
+</html>
