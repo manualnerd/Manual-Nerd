@@ -1,5 +1,6 @@
 // Downloads: [título, descrição, link, imagem, data]
 adicionar("Downloads", [
+  ["FREESTYLE","","https://www.mediafire.com/file/nz0v34spcfwl41y/Freestyle_USB_-_MANUAL_NERD.rar/file","https://preview.redd.it/freestyle-dash-3-on-pc-is-coming-v0-rq37pwszyz3i1.png?width=1280&format=png&auto=webp&s=96e11ac9d8360ff178460e1dd83e76a69a3de54d","2026-12-31T03:06:13.377Z","XBOX 360","",""],
   ["ADB AVATAR - DESTRAVA","","https://www.mediafire.com/file/jme74u6d7zge2hi/ABadAvatar_-_Manual_NERD.zip/file","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIpe-Ceyzg3jpW0oMi29Jctnx5lmrctQkD0KyXQwl3fg&s=10","2026-12-31T02:54:55.340Z","XBOX 360","",""],
   ["AURORA","","https://www.mediafire.com/file/pusjncsurns6x64/AURORA_via_USB_-_MANUAL_NERD.rar/file","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkgkgqdLPXvBX4ZyoOwfo92pT0S_ipdifNntFJsoh1AQ&s=10","2026-12-31T02:50:08.434Z","XBOX 360","",""],
   ["GTA 4","","https://archive.org/download/mx360gcxo-x360-ztm/Grand.Theft.Auto.4.Episodes.From.Liberty.City.USA.X360-ZTM.rar","https://m.media-amazon.com/images/I/71mKQbc9VsL._SL1136_.jpg","2026-12-30T03:41:14.298Z","XBOX 360","ZIP","6.6 GB"],
