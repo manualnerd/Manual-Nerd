@@ -169,6 +169,7 @@ body.escuro{--fundo:#0b0c0f!important;--caixa:#1c1d21!important;--texto:#f3f4f6!
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1553524034517685"
      crossorigin="anonymous"></script>
+<style>#lista.estante:not(.loja) .livro .capa{background-size:cover;background-position:center}</style>
 </head>
 <body>
 <header><div class="w">
@@ -523,6 +524,31 @@ document.getElementById("busca").addEventListener("input", sair);
 addEventListener("hashchange", () => { rota(); if (document.getElementById("pagina").hidden) mostrar(); });
 rota();
 </script>
+<script>
+{
+  const antes = mostrar;
+  mostrar = function(){
+    antes();
+    if ($("busca").value || !["Notícias Geek","Tutoriais"].includes(atual)) return;
+    const itens = POSTS.filter(p => p[0] === atual && (tipo === "Todos" || p[6] === tipo));
+    if (!itens.length) return;
+    const caixa = $("inicio"), marcadas = itens.filter(p => p[12]);
+    $("lista").replaceChildren();
+    document.querySelector("main").classList.add("larga");
+    carrossel((marcadas.length ? marcadas : itens).slice(0, 5), caixa);
+    const grade = el("div", "", "grade");
+    itens.forEach(p => {
+      const a = abrir(p, "");
+      a.append(capaDe(p), rotulo(p), el("h3", p[1]));
+      if (p[5]) a.append(el("span", new Date(p[5]).toLocaleDateString("pt-BR"), "cat-data"));
+      grade.append(a);
+    });
+    caixa.append(grade);
+  };
+  $("busca").oninput = mostrar;
+}
+</script>
+<style>.cat-data{font:12px ui-monospace,monospace;color:var(--suave)}</style>
 <style>
 .post,.livro,.jogo,.mini,.grade>a{position:relative}
 .fav{position:absolute;top:8px;right:8px;z-index:1;width:32px;height:32px;border:1px solid #d1d5db;border-radius:50%;background:#fff;color:#2563eb;cursor:pointer;font-size:17px;line-height:1}
