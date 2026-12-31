@@ -1,5 +1,6 @@
 // Downloads: [título, descrição, link, imagem, data]
 adicionar("Downloads", [
+  ["AURORA","","https://www.mediafire.com/file/pusjncsurns6x64/AURORA_via_USB_-_MANUAL_NERD.rar/file","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkgkgqdLPXvBX4ZyoOwfo92pT0S_ipdifNntFJsoh1AQ&s=10","2026-12-31T02:50:08.434Z","XBOX 360","",""],
   ["GTA 4","","https://archive.org/download/mx360gcxo-x360-ztm/Grand.Theft.Auto.4.Episodes.From.Liberty.City.USA.X360-ZTM.rar","https://m.media-amazon.com/images/I/71mKQbc9VsL._SL1136_.jpg","2026-12-30T03:41:14.298Z","XBOX 360","ZIP","6.6 GB"],
   ["SUPER MARIO GALAXY","","https://drive.usercontent.google.com/download?id=1nAtY1OADX5MWrBWe6BVRmUDHsukUgadh&export=download&authuser=0","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQbMEoSSQn4geFdzd4V0Za6rEViH5LWLZHd9cUh3OuO3A&s=10","2026-12-30T03:39:40.171Z","R36S","ZIP","1.9 GB"],
   ["Mario Kart 8","","https://drive.usercontent.google.com/download?id=1HkIl_E9ttA9xVfYNnYZWlyaSKdTJJMwa&export=download&authuser=0","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8-KpsU1TFEG4AoZkJt8N6himOGhbXwCPAqfwh76iZeg&s=10","2026-12-30T03:36:53.188Z","R36S","ZIP","2.9 GB"],
