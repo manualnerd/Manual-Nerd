@@ -1,5 +1,6 @@
 // Downloads: [título, descrição, link, imagem, data]
 adicionar("Downloads", [
+  ["GTA V","","https://sto.romsfast.com/Mods/PS2/%5BPS2%5D%20GTA%20V%20Legacy%20Closed%20Build.zip?e=1798868622&s=qiuixaxPRSvlwrGjUyXDHQMSbZ74R3TukkaTcE6EH8E","https://romsfun.com/wp-content/uploads/2023/08/Grand-Theft-Auto-V-Legacy.jpg","2027-01-01T05:48:41.601Z","PS2","ZIP","2.8 GB"],
   ["FREESTYLE","","https://www.mediafire.com/file/nz0v34spcfwl41y/Freestyle_USB_-_MANUAL_NERD.rar/file","https://preview.redd.it/freestyle-dash-3-on-pc-is-coming-v0-rq37pwszyz3i1.png?width=1280&format=png&auto=webp&s=96e11ac9d8360ff178460e1dd83e76a69a3de54d","2026-12-31T03:06:13.377Z","XBOX 360","",""],
   ["ADB AVATAR - DESTRAVA","","https://www.mediafire.com/file/jme74u6d7zge2hi/ABadAvatar_-_Manual_NERD.zip/file","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIpe-Ceyzg3jpW0oMi29Jctnx5lmrctQkD0KyXQwl3fg&s=10","2026-12-31T02:54:55.340Z","XBOX 360","",""],
   ["AURORA","","https://www.mediafire.com/file/pusjncsurns6x64/AURORA_via_USB_-_MANUAL_NERD.rar/file","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkgkgqdLPXvBX4ZyoOwfo92pT0S_ipdifNntFJsoh1AQ&s=10","2026-12-31T02:50:08.434Z","XBOX 360","",""],
