@@ -1,5 +1,6 @@
 // Downloads: [título, descrição, link, imagem, data]
 adicionar("Downloads", [
+  ["CORREÇÃO DO KINECT + AVATAR","","https://www.mediafire.com/file/omjzd6c1zx9p3gn/SystemUpdate_17559_USB_-_MANUAL_NERD.zip/file","https://i.redd.it/gpta8z1x4q9d1.jpg","2027-01-02T05:39:23.368Z","XBOX 360","",""],
   ["NERD TV para CELULAR","Aplicativo de TV GRÁTIS feito por mim usando IA","https://www.mediafire.com/file/9s1axss3fluq4bv/NerdTV-Celular.apk/file","https://base44.app/api/apps/6a7bb240bece799e1c26d7b4/files/mp/public/6a7bb240bece799e1c26d7b4/e541ccb604b0b115d3ab14e2a6ca8332_Gemini_Generated_Image_9adu7s9adu7s9adu.jpeg","2027-01-02T05:37:18.896Z","APK","",""],
   ["NERD TV para TV ANDROID","Aplicativo de TV GRÁTIS feito por mim usando claude.ia","https://www.mediafire.com/file/za4763yui5qlhxe/NerdTV-TV.apk/file","https://base44.app/api/apps/6a7bb240bece799e1c26d7b4/files/mp/public/6a7bb240bece799e1c26d7b4/e541ccb604b0b115d3ab14e2a6ca8332_Gemini_Generated_Image_9adu7s9adu7s9adu.jpeg","2027-01-02T05:36:39.997Z","APK","",""],
   ["Hollow Knight: Silksong","","https://www.mediafire.com/file/jg21snr9mcmr4ja/Hollow_Knight_Silksong_1.0.zip/file?action=check","https://m.media-amazon.com/images/M/MV5BMTBjYWIyNWEtMDczNS00MDVhLWFlNzYtYzg0Nzc5Y2E0NDE4XkEyXkFqcGc@._V1_.jpg","2027-01-01T06:25:24.786Z","XBOX 360","ZIP","2.52 GB"],
