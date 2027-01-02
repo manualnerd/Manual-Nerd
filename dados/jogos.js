@@ -1,5 +1,6 @@
 // Jogos: [título, descrição, link, imagem, data]
 adicionar("Jogos", [
+  ["Stardew Valley","","https://gn-math.dev/s/EE0_FEFXflkgVgdiHT0MUT4GRx40BDFYHjgfOgwXKAtfQjcEN1ISORMnFlw4Fx0FJRs-GB0tEzpXDnNdHws4DmAZGDgXOA/?__gn_view=1","https://www.notebookcheck.info/fileadmin/_processed_/webp/Notebooks/News/_nc4/Stardew-Valley-2-q82-w2560-h.webp","2027-01-02T05:32:31.503Z","Simulação",""],
   ["Untitled Goose Game","","https://gn-math.dev/games.html?id=718","https://store-images.s-microsoft.com/image/apps.25596.13856628096419252.2543d50f-bd53-4ec1-90dd-d76914de6757.df5a7952-3ea7-44b8-a791-0c3884d9b256","2027-01-02T05:32:09.204Z","Puzzle",""],
   ["Vampire Survivors","","https://gn-math.dev/s/EE0_FEFXflkgVgdiHT0MUT4GRx40BDFYHjgfOgwXKAtfQjcEN1ISORMnFlw4Fx0FJRs-GB0tEzpXAXtQHws4DnxfBCEW/?__gn_view=1","https://play-lh.googleusercontent.com/zd4o5rr_xntwwppSohdJkXarNipn2TeqN8lWqVXmA6AxttvfcGqMXIRL5GbJzGp9kORU48jgig7qcKFK_bB-","2027-01-02T05:31:39.628Z","Arcade",""],
   ["ROBLOX","","https://bloxity.io/","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_WcaxTJ3GPLqYZ9y8yTzseiVdE_cveXqnamdr_XIQnZwEnWp_aA5lJQI&s=10","2027-01-02T05:31:18.365Z","Aventura",""],
