@@ -1,5 +1,6 @@
 // Jogos: [título, descrição, link, imagem, data]
 adicionar("Jogos", [
+  ["Vampire Survivors","","https://gn-math.dev/s/EE0_FEFXflkgVgdiHT0MUT4GRx40BDFYHjgfOgwXKAtfQjcEN1ISORMnFlw4Fx0FJRs-GB0tEzpXAXtQHws4DnxfBCEW/?__gn_view=1","https://play-lh.googleusercontent.com/zd4o5rr_xntwwppSohdJkXarNipn2TeqN8lWqVXmA6AxttvfcGqMXIRL5GbJzGp9kORU48jgig7qcKFK_bB-","2027-01-02T05:31:39.628Z","Arcade",""],
   ["ROBLOX","","https://bloxity.io/","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_WcaxTJ3GPLqYZ9y8yTzseiVdE_cveXqnamdr_XIQnZwEnWp_aA5lJQI&s=10","2027-01-02T05:31:18.365Z","Aventura",""],
   ["GTA Vice City","","https://www.minijogos.com.br/embed/gta-vice-city","https://flowgames.gg/wp-content/uploads/2023/07/GTA-Vice-City-Definitive-Edition.jpg","2027-01-02T05:30:48.988Z","Aventura",""],
   ["Five-nights-at-freddys-2","","https://www.minijogos.com.br/embed/five-nights-at-freddys-2","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcThPZhIyuBWqfE9zJS9-bO8BkdjxQBC4V7Uuhm6AJeKlg&s=10","2027-01-02T05:30:13.964Z","Terror",""],
