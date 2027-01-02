@@ -1,5 +1,6 @@
 // Jogos: [título, descrição, link, imagem, data]
 adicionar("Jogos", [
+  ["Sonic Mania","","https://gn-math.dev/s/EE0_FEFXflkgVgdiHT0MUT4GRx40BDFYHjgfOgwXKAtfQjcEN1ISORMnFlw4Fx0FJRs-GB0tEzpXDHJUHws4DmEZGDgXOA/?__gn_view=1","https://assets.nintendo.com/image/upload/ar_16:9,c_lpad,w_1240/b_white/f_auto/q_auto/store/software/switch/70010000000809/2292c70c99e9a181e9e3a60f42961da13a9e80e5178954bb8c42f5ffda379849","2027-01-02T05:32:50.020Z","Arcade",""],
   ["Stardew Valley","","https://gn-math.dev/s/EE0_FEFXflkgVgdiHT0MUT4GRx40BDFYHjgfOgwXKAtfQjcEN1ISORMnFlw4Fx0FJRs-GB0tEzpXDnNdHws4DmAZGDgXOA/?__gn_view=1","https://www.notebookcheck.info/fileadmin/_processed_/webp/Notebooks/News/_nc4/Stardew-Valley-2-q82-w2560-h.webp","2027-01-02T05:32:31.503Z","Simulação",""],
   ["Untitled Goose Game","","https://gn-math.dev/games.html?id=718","https://store-images.s-microsoft.com/image/apps.25596.13856628096419252.2543d50f-bd53-4ec1-90dd-d76914de6757.df5a7952-3ea7-44b8-a791-0c3884d9b256","2027-01-02T05:32:09.204Z","Puzzle",""],
   ["Vampire Survivors","","https://gn-math.dev/s/EE0_FEFXflkgVgdiHT0MUT4GRx40BDFYHjgfOgwXKAtfQjcEN1ISORMnFlw4Fx0FJRs-GB0tEzpXAXtQHws4DnxfBCEW/?__gn_view=1","https://play-lh.googleusercontent.com/zd4o5rr_xntwwppSohdJkXarNipn2TeqN8lWqVXmA6AxttvfcGqMXIRL5GbJzGp9kORU48jgig7qcKFK_bB-","2027-01-02T05:31:39.628Z","Arcade",""],
