@@ -1,5 +1,6 @@
 // Jogos: [título, descrição, link, imagem, data]
 adicionar("Jogos", [
+  ["Balatro","","https://www.minijogos.com.br/embed/balatro","https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000072051/a7baf09e1da434bae373120750e39cb7d134c116ca8a4b81bc07666ecab9b326","2027-01-02T05:27:35.368Z","Arcade",""],
   ["Geometry Dash","","https://www.minijogos.com.br/embed/geometry-dash","https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/322170/header.jpg?t=1775300400","2027-01-02T05:27:11.222Z","Arcade",""],
   ["Don't Splash","","https://www.minijogos.com.br/embed/dont-splash","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfW7xIKEEQtg5aLtokqErUS1u6YbnyptSMZniwo7w8Ww&s=10","2027-01-02T05:26:50.843Z","Aventura",""],
   ["DEEER SIMULATOR","","https://www.minijogos.com.br/embed/deeeer-simulator","https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1018800/header.jpg?t=1745470492","2027-01-02T05:26:02.825Z","Arcade",""],
