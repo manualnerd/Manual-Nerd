@@ -1,5 +1,6 @@
 // Jogos: [título, descrição, link, imagem, data]
 adicionar("Jogos", [
+  ["Don't Splash","","https://www.minijogos.com.br/embed/dont-splash","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfW7xIKEEQtg5aLtokqErUS1u6YbnyptSMZniwo7w8Ww&s=10","2027-01-02T05:26:50.843Z","Aventura",""],
   ["DEEER SIMULATOR","","https://www.minijogos.com.br/embed/deeeer-simulator","https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1018800/header.jpg?t=1745470492","2027-01-02T05:26:02.825Z","Arcade",""],
   ["GTA V","","https://fiveplay.lol/","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSPmduUSTSjc7C5xtcqKB45wbAgfimPbC238EqG6vdGkbmVrkNVlUZqmNQ&s=10","2026-12-30T06:40:11.614Z","Aventura",""],
   ["Hollow Knight Silksong","","https://gn-math.dev/s/EE0_FEFXflkgVgdiHT0MUT4GRx40BDFYHjgfOgwXKAtfQjcEN1ISORMnFlw4Fx0FJRs-GB0tEzpXDnxVHws4DmAZGDgXOA/?__gn_view=1","https://assets.nintendo.com/image/upload/ar_16:9,c_lpad,w_1240/b_white/f_auto/q_auto/store/software/switch2/70010000105851/8787627be7f26ae7984456ffd9af17bea845032cebbf59fe6eeb596dea6bb20e","2026-12-30T06:39:28.398Z","Metroidvania",""],
