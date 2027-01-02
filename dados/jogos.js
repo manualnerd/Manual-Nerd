@@ -1,5 +1,6 @@
 // Jogos: [título, descrição, link, imagem, data]
 adicionar("Jogos", [
+  ["Minecraft: Story Mode","","https://gn-math.dev/s/EE0_FEFXflkgVgdiHT0MUT4GRx40BDFYHjgfOgwXKAtfQjcEN1ISORMnFlw4Fx0FJRs-GB0tEzpXAXNWHAUlGz4/?__gn_view=1","https://i.ytimg.com/vi/HAnRtMEDrvU/maxresdefault.jpg","2027-01-02T05:33:58.364Z","Aventura",""],
   ["Pokémon Red","","https://gn-math.dev/s/EE0_FEFXflkgVgdiHT0MUT4GRx40BDFYHjgfOgwXKAtfQjcEN1ISORMnFlw4Fx0FJRs-GB0tEzpXDHtRHws4DmAZGDgXOA/?__gn_view=1","https://www.nintendo.com/eu/media/images/10_share_images/games_15/game_boy_4/H2x1_GB_PokemonRed_enGB.jpg","2027-01-02T05:33:15.022Z","RPG",""],
   ["Sonic Mania","","https://gn-math.dev/s/EE0_FEFXflkgVgdiHT0MUT4GRx40BDFYHjgfOgwXKAtfQjcEN1ISORMnFlw4Fx0FJRs-GB0tEzpXDHJUHws4DmEZGDgXOA/?__gn_view=1","https://assets.nintendo.com/image/upload/ar_16:9,c_lpad,w_1240/b_white/f_auto/q_auto/store/software/switch/70010000000809/2292c70c99e9a181e9e3a60f42961da13a9e80e5178954bb8c42f5ffda379849","2027-01-02T05:32:50.020Z","Arcade",""],
   ["Stardew Valley","","https://gn-math.dev/s/EE0_FEFXflkgVgdiHT0MUT4GRx40BDFYHjgfOgwXKAtfQjcEN1ISORMnFlw4Fx0FJRs-GB0tEzpXDnNdHws4DmAZGDgXOA/?__gn_view=1","https://www.notebookcheck.info/fileadmin/_processed_/webp/Notebooks/News/_nc4/Stardew-Valley-2-q82-w2560-h.webp","2027-01-02T05:32:31.503Z","Simulação",""],
