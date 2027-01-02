@@ -1,5 +1,6 @@
 // Jogos: [título, descrição, link, imagem, data]
 adicionar("Jogos", [
+  ["Tekken 3","","https://www.minijogos.com.br/embed/tekken-3","https://criticalhits.com.br/wp-content/uploads/2025/01/tekken-3-01-696x392.jpg","2027-01-02T05:29:00.983Z","Luta",""],
   ["Friday Night Funkin","","https://www.minijogos.com.br/embed/friday-night-funkin","https://fridaynightfunkinfnf.io/data/image/options/fridaynightfunkin-banner.jpg","2027-01-02T05:28:30.181Z","Arcade",""],
   ["FreeFire","","https://www.minijogos.com.br/embed/free-fire","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_-mvt5AdvtE_eitZHVtgqFHzBkIe2bUpWx4wK6UnFx_9PBMTuctYe8Zoy&s=10","2027-01-02T05:28:06.352Z","Tiro",""],
   ["Balatro","","https://www.minijogos.com.br/embed/balatro","https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000072051/a7baf09e1da434bae373120750e39cb7d134c116ca8a4b81bc07666ecab9b326","2027-01-02T05:27:35.368Z","Arcade",""],
