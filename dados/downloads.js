@@ -1,5 +1,6 @@
 // Downloads: [título, descrição, link, imagem, data]
 adicionar("Downloads", [
+  ["EMULADOR PS1","","https://www.mediafire.com/file/97nehhp2bwlr2ft/pcsxr_360_2.0.8.rar/file","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYWaezFOODLdWMhY-JM2vzIect3IcTEmdo_-SjzqAw9w&s=10","2027-01-02T05:40:16.108Z","XBOX 360","",""],
   ["RETROARCH","","https://www.mediafire.com/file/0jou81yblqkbkc7/Retroarch_360_unofficial_v3_Facelift_Edition.zip/file","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLNfdFR8_PdZRd8S6KlVnn1_CfrHldqGl8jTiO4yPItg&s=10","2027-01-02T05:39:52.144Z","XBOX 360","",""],
   ["CORREÇÃO DO KINECT + AVATAR","","https://www.mediafire.com/file/omjzd6c1zx9p3gn/SystemUpdate_17559_USB_-_MANUAL_NERD.zip/file","https://i.redd.it/gpta8z1x4q9d1.jpg","2027-01-02T05:39:23.368Z","XBOX 360","",""],
   ["NERD TV para CELULAR","Aplicativo de TV GRÁTIS feito por mim usando IA","https://www.mediafire.com/file/9s1axss3fluq4bv/NerdTV-Celular.apk/file","https://base44.app/api/apps/6a7bb240bece799e1c26d7b4/files/mp/public/6a7bb240bece799e1c26d7b4/e541ccb604b0b115d3ab14e2a6ca8332_Gemini_Generated_Image_9adu7s9adu7s9adu.jpeg","2027-01-02T05:37:18.896Z","APK","",""],
