@@ -1,5 +1,6 @@
 // Jogos: [título, descrição, link, imagem, data]
 adicionar("Jogos", [
+  ["Geometry Dash","","https://www.minijogos.com.br/embed/geometry-dash","https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/322170/header.jpg?t=1775300400","2027-01-02T05:27:11.222Z","Arcade",""],
   ["Don't Splash","","https://www.minijogos.com.br/embed/dont-splash","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfW7xIKEEQtg5aLtokqErUS1u6YbnyptSMZniwo7w8Ww&s=10","2027-01-02T05:26:50.843Z","Aventura",""],
   ["DEEER SIMULATOR","","https://www.minijogos.com.br/embed/deeeer-simulator","https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1018800/header.jpg?t=1745470492","2027-01-02T05:26:02.825Z","Arcade",""],
   ["GTA V","","https://fiveplay.lol/","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSPmduUSTSjc7C5xtcqKB45wbAgfimPbC238EqG6vdGkbmVrkNVlUZqmNQ&s=10","2026-12-30T06:40:11.614Z","Aventura",""],
