@@ -1,5 +1,6 @@
 // Jogos: [título, descrição, link, imagem, data]
 adicionar("Jogos", [
+  ["Five-nights-at-freddys-2","","https://www.minijogos.com.br/embed/five-nights-at-freddys-2","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcThPZhIyuBWqfE9zJS9-bO8BkdjxQBC4V7Uuhm6AJeKlg&s=10","2027-01-02T05:30:13.964Z","Terror",""],
   ["Crash Team Racing","","https://www.minijogos.com.br/embed/crash-team-racing","https://files.meiobit.com/wp-content/uploads/2019/06/20190621crash-team-racing-nitro-fueled3.jpg","2027-01-02T05:29:41.692Z","Corrida",""],
   ["Tekken 3","","https://www.minijogos.com.br/embed/tekken-3","https://criticalhits.com.br/wp-content/uploads/2025/01/tekken-3-01-696x392.jpg","2027-01-02T05:29:00.983Z","Luta",""],
   ["Friday Night Funkin","","https://www.minijogos.com.br/embed/friday-night-funkin","https://fridaynightfunkinfnf.io/data/image/options/fridaynightfunkin-banner.jpg","2027-01-02T05:28:30.181Z","Arcade",""],
